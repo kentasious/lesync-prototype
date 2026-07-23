@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>LESYNC - プラン・課金 ラフ</title>
+<style>
+:root{
+  --g-hiphop:#FF6B35;--g-house:#74B9FF;--g-breaking:#FF4D6D;
+  --g-popping:#00B894;--g-locking:#FDCB6E;--g-waacking:#A29BFE;
+  --g-jazz:#FD79A8;--g-krump:#6C5CE7;--g-freestyle:#B2BEC3;--ig-blue:#0095F6;
+  --radius:16px;--ease:cubic-bezier(0.4,0,0.2,1);--maxw:430px;
+}
+:root,[data-theme="dark"]{
+  --bg:#0B0B0F;--surface:#16161C;--surface-2:#1E1E26;
+  --border:rgba(255,255,255,0.08);--border-strong:rgba(255,255,255,0.14);
+  --text:#F2F2F5;--text-2:#9A9AA5;--text-3:#63636E;
+}
+[data-theme="light"]{
+  --bg:#FAFAFB;--surface:#FFFFFF;--surface-2:#F3F3F5;
+  --border:rgba(0,0,0,0.08);--border-strong:rgba(0,0,0,0.14);
+  --text:#16161C;--text-2:#6A6A75;--text-3:#A0A0AB;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-feature-settings:"kern" 1;text-rendering:optimizeLegibility;
+  background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-size:17px;line-height:1.29;letter-spacing:-0.022em;
+  transition:background 0.4s var(--ease),color 0.4s var(--ease);min-height:100vh;
+}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer}
+.phone{max-width:var(--maxw);margin:0 auto;min-height:100vh;background:var(--bg);transition:background 0.4s var(--ease);padding-bottom:40px}
+
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;
+  padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));
+  background:color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);
+}
+.icon-btn{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--border);color:var(--text-2);transition:all 0.2s var(--ease);flex-shrink:0}
+.icon-btn:active{transform:scale(0.92)}
+.icon-btn svg{width:18px;height:18px}
+.topbar-title{font-size:20px;font-weight:700;letter-spacing:-0.017em}
+.topbar-spacer{flex:1}
+.theme-toggle{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px;position:relative}
+.theme-toggle button{width:30px;height:26px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-3);z-index:1;transition:color 0.3s var(--ease)}
+.theme-toggle button.active{color:var(--text)}
+.theme-slider{position:absolute;top:3px;left:3px;width:30px;height:26px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border-strong);transition:transform 0.3s var(--ease)}
+.theme-toggle[data-active="light"] .theme-slider{transform:translateX(30px)}
+
+.content{padding:18px 16px}
+
+/* キャンペーンバナー */
+.campaign{
+  display:flex;align-items:center;gap:11px;padding:13px 15px;margin-bottom:20px;border-radius:14px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--g-popping) 12%,var(--surface)),var(--surface));
+  border:1px solid color-mix(in srgb,var(--g-popping) 25%,transparent);
+}
+.campaign svg{width:19px;height:19px;color:var(--g-popping);flex-shrink:0}
+.campaign-text{font-size:12.5px;color:var(--text-2);line-height:1.5;letter-spacing:-0.008em}
+.campaign-text b{color:var(--text)}
+
+/* 月額/年額 切替 */
+.cycle{display:flex;gap:0;background:var(--surface-2);border-radius:12px;padding:4px;margin-bottom:22px;position:relative}
+.cycle-opt{flex:1;text-align:center;padding:10px;border-radius:9px;font-size:14px;font-weight:700;color:var(--text-3);letter-spacing:-0.01em;transition:all 0.2s var(--ease);position:relative;z-index:1}
+.cycle-opt.active{background:var(--bg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.18)}
+.save-tag{font-size:10px;font-weight:700;color:var(--g-popping);background:color-mix(in srgb,var(--g-popping) 15%,transparent);padding:2px 6px;border-radius:20px;margin-left:5px}
+
+/* プランカード */
+.plan{
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:20px;margin-bottom:12px;position:relative;transition:all 0.2s var(--ease);
+}
+.plan.featured{border-color:color-mix(in srgb,var(--ig-blue) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--ig-blue) 7%,var(--surface)),var(--surface) 70%)}
+.plan-badge{
+  position:absolute;top:-9px;left:20px;font-size:10.5px;font-weight:700;letter-spacing:-0.005em;
+  padding:3px 10px;border-radius:20px;background:var(--ig-blue);color:#fff;
+}
+.plan-badge.current{background:var(--surface-2);color:var(--text-3);border:1px solid var(--border-strong)}
+.plan-head{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.plan-name{font-size:18px;font-weight:700;letter-spacing:-0.015em}
+.plan-price-row{display:flex;align-items:baseline;gap:6px;margin:10px 0 4px}
+.plan-price{font-size:30px;font-weight:700;letter-spacing:-0.025em;line-height:1}
+.plan-unit{font-size:13px;color:var(--text-3);letter-spacing:-0.008em}
+.plan-note{font-size:11.5px;color:var(--text-3);letter-spacing:-0.006em;min-height:16px}
+.plan-desc{font-size:13px;color:var(--text-2);line-height:1.5;letter-spacing:-0.008em;margin-top:2px}
+
+.feat-list{margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:9px}
+.feat{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;letter-spacing:-0.008em;line-height:1.4}
+.feat svg{width:15px;height:15px;flex-shrink:0;margin-top:1px}
+.feat.on{color:var(--text)}
+.feat.on svg{color:var(--g-popping)}
+.feat.off{color:var(--text-3)}
+.feat.off svg{color:var(--text-3)}
+.feat b{font-weight:600}
+
+.plan-cta{
+  width:100%;margin-top:18px;padding:14px;border-radius:13px;
+  font-size:15px;font-weight:700;letter-spacing:-0.012em;transition:all 0.2s var(--ease);
+}
+.plan-cta:active{transform:scale(0.98)}
+.plan-cta.primary{background:var(--ig-blue);color:#fff}
+.plan-cta.secondary{background:var(--surface-2);color:var(--text)}
+.plan-cta.disabled{background:transparent;color:var(--text-3);border:1px solid var(--border);cursor:default}
+
+/* DM相互課金の注意 */
+.mutual-note{
+  display:flex;gap:10px;align-items:flex-start;margin:20px 0 0;padding:13px 15px;border-radius:12px;
+  background:color-mix(in srgb,var(--ig-blue) 8%,transparent);
+}
+.mutual-note svg{width:16px;height:16px;color:var(--ig-blue);flex-shrink:0;margin-top:1px}
+.mutual-note-text{font-size:12.5px;color:var(--text-2);line-height:1.55;letter-spacing:-0.008em}
+.mutual-note-text b{color:var(--text);font-weight:600}
+
+/* フッター注記 */
+.foot{margin-top:24px;font-size:11px;color:var(--text-3);line-height:1.7;letter-spacing:-0.006em}
+.foot a{color:var(--text-2);text-decoration:underline}
+.foot-links{display:flex;gap:16px;justify-content:center;margin-top:14px}
+.foot-links button{font-size:12px;color:var(--text-2);font-weight:600}
+
+/* ===== プロトタイプ用：メニューに戻る（本番では削除）===== */
+#proto-menu-fab{
+  position:fixed;right:16px;bottom:16px;z-index:9999;
+  display:flex;align-items:center;gap:7px;
+  padding:11px 15px;border-radius:24px;
+  background:rgba(20,20,26,0.82);color:#fff;
+  border:1px solid rgba(255,255,255,0.18);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:-0.01em;
+  text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.35);
+  transition:transform 0.15s ease,opacity 0.15s ease;cursor:pointer;
+}
+#proto-menu-fab:active{transform:scale(0.94)}
+#proto-menu-fab svg{width:15px;height:15px}
+@media print{#proto-menu-fab{display:none}}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="topbar">
+    <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="topbar-title">プラン</div>
+    <div class="topbar-spacer"></div>
+    <div class="theme-toggle" id="themeToggle" data-active="dark">
+      <div class="theme-slider"></div>
+      <button class="active" onclick="setTheme('dark')">🌙</button>
+      <button onclick="setTheme('light')">☀️</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- キャンペーン -->
+    <div class="campaign">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6"/><rect x="2" y="7" width="20" height="5" rx="1"/><path d="M12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+      <div class="campaign-text"><b>リリース記念・3ヶ月無料キャンペーン中。</b>1月末まで、無料プランでもメッセージが使えます。</div>
+    </div>
+
+    <!-- 月額/年額 -->
+    <div class="cycle">
+      <div class="cycle-opt active" onclick="setCycle('monthly',this)">月額</div>
+      <div class="cycle-opt" onclick="setCycle('yearly',this)">年額<span class="save-tag">29%お得</span></div>
+    </div>
+
+    <!-- 無料プラン -->
+    <div class="plan">
+      <span class="plan-badge current">利用中</span>
+      <div class="plan-head"><span class="plan-name">無料</span></div>
+      <div class="plan-price-row">
+        <span class="plan-price">¥0</span>
+      </div>
+      <div class="plan-note"></div>
+      <div class="plan-desc">レッスンの告知・予約はぜんぶ無料。</div>
+      <div class="feat-list">
+        <div class="feat on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>レッスンの検索・予約</div>
+        <div class="feat on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>先生のフォロー・通知</div>
+        <div class="feat on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><b>レッスン作成は無制限</b></div>
+        <div class="feat on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>予約者管理・空き枠のフォロワー通知</div>
+        <div class="feat off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>メッセージ</div>
+        <div class="feat off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>自動翻訳</div>
+      </div>
+      <button class="plan-cta disabled">現在のプラン</button>
+    </div>
+
+    <!-- スタンダード -->
+    <div class="plan featured">
+      <span class="plan-badge">いちばん人気</span>
+      <div class="plan-head"><span class="plan-name">スタンダード</span></div>
+      <div class="plan-price-row">
+        <span class="plan-price" id="stdPrice">¥290</span>
+        <span class="plan-unit" id="stdUnit">/ 月</span>
+      </div>
+      <div class="plan-note" id="stdNote"></div>
+      <div class="plan-desc">生徒と直接やり取りしたい人へ。</div>
+      <div class="feat-list">
+        <div class="feat on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>無料プランのすべて</div>
+        <div class="feat on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><b>メッセージ</b>（相手も加入が必要）</div>
+        <div class="feat on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><b>CSVダウンロード</b>（予約者・売上）</div>
+        <div class="feat off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>自動翻訳</div>
+      </div>
+      <button class="plan-cta primary">スタンダードにする</button>
+    </div>
+
+    <!-- プレミアム -->
+    <div class="plan">
+      <div class="plan-head"><span class="plan-name">プレミアム</span></div>
+      <div class="plan-price-row">
+        <span class="plan-price" id="prePrice">¥490</span>
+        <span class="plan-unit" id="preUnit">/ 月</span>
+      </div>
+      <div class="plan-note" id="preNote"></div>
+      <div class="plan-desc">海外の生徒にもレッスンを届けたい人へ。</div>
+      <div class="feat-list">
+        <div class="feat on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>スタンダードのすべて</div>
+        <div class="feat on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><b>自動翻訳</b>（日・英・韓・中）</div>
+        <div class="feat on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>レッスン説明・プロフィール・DMを翻訳</div>
+      </div>
+      <button class="plan-cta secondary">プレミアムにする</button>
+    </div>
+
+    <!-- DM相互課金の説明 -->
+    <div class="mutual-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <div class="mutual-note-text">メッセージは<b>お互いがスタンダード以上</b>のときに使えます。相手が無料プランの場合はメッセージを開始できません。</div>
+    </div>
+
+    <!-- 注記 -->
+    <div class="foot">
+      支払いは App Store / Google Play を通じて行われます。購入後、お使いのアカウントに請求されます。<br>
+      サブスクリプションは自動更新され、期間終了の24時間前までに解約しない限り更新されます。解約はいつでも端末の設定から行えます。<br>
+      表示価格は税込です。国・地域によって価格は異なります。
+      <div class="foot-links">
+        <button>利用規約</button>
+        <button>プライバシーポリシー</button>
+        <button>購入を復元</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function setTheme(mode){
+  document.documentElement.setAttribute('data-theme',mode);
+  const tg=document.getElementById('themeToggle');
+  tg.setAttribute('data-active',mode);
+  tg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  tg.querySelector(mode==='dark'?'button:nth-of-type(1)':'button:nth-of-type(2)').classList.add('active');
+}
+setTheme('dark');
+
+function setCycle(cycle,el){
+  document.querySelectorAll('.cycle-opt').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  const monthly = cycle==='monthly';
+  document.getElementById('stdPrice').textContent = monthly ? '¥290' : '¥2,480';
+  document.getElementById('prePrice').textContent = monthly ? '¥490' : '¥3,980';
+  document.getElementById('stdUnit').textContent = monthly ? '/ 月' : '/ 年';
+  document.getElementById('preUnit').textContent = monthly ? '/ 月' : '/ 年';
+  document.getElementById('stdNote').textContent = monthly ? '' : '月あたり ¥207';
+  document.getElementById('preNote').textContent = monthly ? '' : '月あたり ¥332';
+}
+</script>
+<a href="index.html" id="proto-menu-fab" title="プロトタイプのメニューに戻る">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+メニュー
+</a>
+</body>
+</html>

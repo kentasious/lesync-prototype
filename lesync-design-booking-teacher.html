@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>LESYNC - 予約者管理（先生）ラフ</title>
+<style>
+:root {
+  --g-hiphop:#FF6B35; --g-house:#74B9FF; --g-breaking:#FF4D6D;
+  --g-popping:#00B894; --g-locking:#FDCB6E; --g-waacking:#A29BFE;
+  --g-jazz:#FD79A8; --g-krump:#6C5CE7; --g-freestyle:#B2BEC3; --ig-blue:#0095F6;
+  --radius:16px; --radius-sm:10px; --ease:cubic-bezier(0.4,0,0.2,1); --maxw:430px;
+}
+:root, [data-theme="dark"] {
+  --bg:#0B0B0F; --surface:#16161C; --surface-2:#1E1E26;
+  --border:rgba(255,255,255,0.08); --border-strong:rgba(255,255,255,0.14);
+  --text:#F2F2F5; --text-2:#9A9AA5; --text-3:#63636E;
+}
+[data-theme="light"] {
+  --bg:#FAFAFB; --surface:#FFFFFF; --surface-2:#F3F3F5;
+  --border:rgba(0,0,0,0.08); --border-strong:rgba(0,0,0,0.14);
+  --text:#16161C; --text-2:#6A6A75; --text-3:#A0A0AB;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-feature-settings:"kern" 1;text-rendering:optimizeLegibility;
+  background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-size:17px;line-height:1.29;letter-spacing:-0.022em;
+  transition:background 0.4s var(--ease),color 0.4s var(--ease);min-height:100vh;
+}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer}
+.phone{max-width:var(--maxw);margin:0 auto;min-height:100vh;background:var(--bg);transition:background 0.4s var(--ease);padding-bottom:90px}
+
+.topbar{
+  position:sticky;top:0;z-index:50;
+  padding:14px 16px 0;padding-top:max(14px,env(safe-area-inset-top));
+  background:color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);
+}
+.topbar-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.home-btn{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--border);color:var(--text-2);transition:all 0.2s var(--ease);flex-shrink:0}
+.home-btn:active{transform:scale(0.92)}
+.home-btn svg{width:18px;height:18px}
+.topbar-title{font-size:20px;font-weight:700;letter-spacing:-0.017em}
+.topbar-spacer{flex:1}
+.theme-toggle{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px;position:relative}
+.theme-toggle button{width:30px;height:26px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-3);z-index:1;transition:color 0.3s var(--ease)}
+.theme-toggle button.active{color:var(--text)}
+.theme-slider{position:absolute;top:3px;left:3px;width:30px;height:26px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border-strong);transition:transform 0.3s var(--ease)}
+.theme-toggle[data-active="light"] .theme-slider{transform:translateX(30px)}
+
+/* 役割スイッチ（生徒⇄先生） */
+.role-switch{display:flex;gap:0;background:var(--surface-2);border-radius:11px;padding:3px;margin-bottom:12px}
+.role-opt{flex:1;text-align:center;padding:9px;border-radius:8px;font-size:13px;font-weight:700;color:var(--text-3);letter-spacing:-0.01em;transition:all 0.2s var(--ease)}
+.role-opt.active{background:var(--bg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+
+/* サブタブ（今後/過去 or レッスン別） */
+.subtabs{display:flex;gap:20px;padding-bottom:12px}
+.subtab{font-size:14px;font-weight:600;color:var(--text-3);letter-spacing:-0.01em;padding-bottom:8px;position:relative;transition:color 0.2s var(--ease)}
+.subtab.active{color:var(--text);font-weight:700}
+.subtab.active::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--text);border-radius:2px}
+
+.content{padding:18px 16px}
+.view{display:none}
+.view.active{display:block;animation:fade 0.3s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== 生徒：予約カード ===== */
+.book-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px;margin-bottom:10px;position:relative;overflow:hidden;transition:all 0.2s var(--ease);
+}
+.book-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--lc)}
+.book-card:active{transform:scale(0.99);border-color:var(--border-strong)}
+.bc-date-badge{
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  width:52px;height:52px;border-radius:12px;background:var(--surface-2);flex-shrink:0;
+}
+.bc-date-m{font-size:10px;font-weight:700;color:var(--text-3);letter-spacing:0.02em}
+.bc-date-d{font-size:20px;font-weight:700;letter-spacing:-0.02em;line-height:1}
+.bc-top{display:flex;gap:13px;align-items:flex-start}
+.bc-main{flex:1;min-width:0}
+.bc-teacher{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.bc-avatar{width:22px;height:22px;border-radius:7px;background:var(--lc);background-size:cover;background-position:center;flex-shrink:0}
+.bc-teacher-name{font-size:12.5px;color:var(--text);font-weight:600;letter-spacing:-0.01em}
+.bc-teacher-handle{font-size:11px;color:var(--text-3);letter-spacing:-0.006em}
+.bc-lesson{font-size:17px;font-weight:700;letter-spacing:-0.015em;line-height:1.25}
+.bc-info{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--text-2);letter-spacing:-0.006em}
+.bc-info b{color:var(--text);font-weight:600}
+.bc-status{margin-left:auto;font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px}
+.st-confirmed{background:color-mix(in srgb,var(--g-popping) 15%,transparent);color:var(--g-popping)}
+.st-done{background:var(--surface-2);color:var(--text-3)}
+.bc-actions{display:flex;gap:8px;margin-top:12px}
+.bc-btn{flex:1;padding:10px;border-radius:10px;font-size:13px;font-weight:600;letter-spacing:-0.01em;text-align:center;transition:all 0.2s var(--ease)}
+.bc-btn:active{transform:scale(0.97)}
+.bc-btn.detail{background:var(--surface-2);color:var(--text-2)}
+.bc-btn.cancel{background:transparent;border:1px solid color-mix(in srgb,var(--g-breaking) 30%,transparent);color:var(--g-breaking)}
+
+/* ===== 先生：レッスン別 予約者管理 ===== */
+.lesson-group{margin-bottom:22px}
+.lg-head{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0;
+  border-bottom:none;position:relative;overflow:hidden;
+}
+.lg-head::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--lc)}
+.lg-main{flex:1;min-width:0}
+.lg-lesson{font-size:16px;font-weight:700;letter-spacing:-0.014em}
+.lg-when{font-size:12px;color:var(--text-2);margin-top:3px;letter-spacing:-0.006em}
+.lg-count{text-align:right;flex-shrink:0}
+.lg-count-num{font-size:18px;font-weight:700;letter-spacing:-0.02em}
+.lg-count-num b{color:var(--g-popping)}
+.lg-count-label{font-size:10px;color:var(--text-3)}
+/* 予約者リスト */
+.attendees{background:var(--surface);border:1px solid var(--border);border-radius:0 0 var(--radius) var(--radius)}
+.att-row{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.att-row+.att-row{border-top:1px solid var(--border)}
+.att-avatar{width:38px;height:38px;border-radius:11px;background:var(--surface-2);background-size:cover;background-position:center;flex-shrink:0}
+.att-main{flex:1;min-width:0}
+.att-name{font-size:14px;font-weight:600;letter-spacing:-0.01em}
+.att-time{font-size:11px;color:var(--text-3);margin-top:2px;letter-spacing:-0.006em}
+/* 支払いチェック（先生がタップで切り替え） */
+.pay-check{
+  display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:700;
+  letter-spacing:-0.01em;transition:all 0.2s var(--ease);flex-shrink:0;
+}
+.pay-check:active{transform:scale(0.95)}
+.pay-check.paid{background:color-mix(in srgb,var(--g-popping) 15%,transparent);color:var(--g-popping)}
+.pay-check.unpaid{background:var(--surface-2);color:var(--text-3);border:1px dashed var(--border-strong)}
+.pay-check svg{width:13px;height:13px}
+/* 集計フッター */
+.lg-footer{display:flex;gap:14px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);font-size:12px}
+.lg-stat{display:flex;align-items:center;gap:5px;color:var(--text-2);letter-spacing:-0.008em}
+.lg-stat b{color:var(--text);font-weight:700}
+.lg-stat-dot{width:7px;height:7px;border-radius:50%}
+.export-btn{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ig-blue)}
+.export-btn svg{width:13px;height:13px}
+
+.empty{text-align:center;padding:60px 20px;color:var(--text-3)}
+.empty svg{width:44px;height:44px;margin-bottom:14px;opacity:0.5}
+.empty-text{font-size:14px;letter-spacing:-0.01em}
+
+/* タブバー */
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--maxw);z-index:60;
+  display:flex;padding:8px 16px calc(8px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--bg) 90%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);
+}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--text-3);transition:color 0.2s var(--ease)}
+.tab svg{width:22px;height:22px}
+.tab span{font-size:10px;font-weight:600}
+.tab.active{color:var(--text)}
+
+.hint{font-size:11px;color:var(--text-3);text-align:center;padding:8px 24px 4px;line-height:1.7;letter-spacing:-0.01em}
+
+/* ===== プロトタイプ用：メニューに戻る（本番では削除）===== */
+#proto-menu-fab{
+  position:fixed;right:16px;bottom:16px;z-index:9999;
+  display:flex;align-items:center;gap:7px;
+  padding:11px 15px;border-radius:24px;
+  background:rgba(20,20,26,0.82);color:#fff;
+  border:1px solid rgba(255,255,255,0.18);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:-0.01em;
+  text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.35);
+  transition:transform 0.15s ease,opacity 0.15s ease;cursor:pointer;
+}
+#proto-menu-fab:active{transform:scale(0.94)}
+#proto-menu-fab svg{width:15px;height:15px}
+@media print{#proto-menu-fab{display:none}}
+
+/* フォロワー限定バッジ */
+.vis-badge{
+  display:inline-flex;align-items:center;gap:4px;margin-top:6px;
+  font-size:10.5px;font-weight:700;letter-spacing:-0.005em;
+  padding:3px 8px;border-radius:20px;
+  background:color-mix(in srgb,var(--g-waacking) 16%,transparent);color:var(--g-waacking);
+}
+.vis-badge svg{width:11px;height:11px}
+
+/* 再告知ボタン */
+.lg-actions{margin-left:auto;display:flex;align-items:center;gap:14px}
+.ann-btn{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--text-2);transition:opacity 0.2s var(--ease)}
+.ann-btn:active{opacity:0.6}
+.ann-btn svg{width:13px;height:13px}
+.ann-left{font-size:10px;font-weight:700;color:var(--text-3);background:var(--surface-2);padding:1px 6px;border-radius:20px}
+.ann-btn.spent{opacity:0.35;pointer-events:none}
+
+/* 再告知シート */
+.a-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.5);opacity:0;pointer-events:none;transition:opacity 0.3s var(--ease);backdrop-filter:blur(2px)}
+.a-overlay.show{opacity:1;pointer-events:auto}
+.a-sheet{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);
+  width:100%;max-width:var(--maxw);z-index:101;
+  background:var(--bg);border-radius:24px 24px 0 0;border-top:1px solid var(--border-strong);
+  padding:8px 20px calc(20px + env(safe-area-inset-bottom));
+  transition:transform 0.35s var(--ease);max-height:92vh;overflow-y:auto;
+}
+.a-sheet.show{transform:translateX(-50%) translateY(0)}
+.a-handle{width:40px;height:5px;border-radius:3px;background:var(--border-strong);margin:8px auto 18px}
+.a-title{font-size:20px;font-weight:700;letter-spacing:-0.017em;text-align:center;margin-bottom:6px}
+.a-lesson{font-size:13px;color:var(--text-2);text-align:center;letter-spacing:-0.008em;margin-bottom:18px}
+.a-target{display:flex;gap:10px;align-items:flex-start;padding:13px 14px;border-radius:12px;background:color-mix(in srgb,var(--g-popping) 9%,transparent);margin-bottom:16px}
+.a-target svg{width:16px;height:16px;color:var(--g-popping);flex-shrink:0;margin-top:1px}
+.a-target-text{font-size:12.5px;color:var(--text-2);line-height:1.55;letter-spacing:-0.008em}
+.a-target-text b{color:var(--text);font-weight:700}
+.a-label{font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:8px;letter-spacing:-0.008em}
+.a-input{
+  width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:13px;font-size:15px;color:var(--text);letter-spacing:-0.012em;resize:none;min-height:76px;line-height:1.5;
+  font-family:inherit;outline:none;
+}
+.a-input::placeholder{color:var(--text-3)}
+.a-hint{font-size:11.5px;color:var(--text-3);margin-top:7px;line-height:1.55;letter-spacing:-0.006em}
+.a-actions{display:flex;gap:10px;margin-top:20px}
+.a-btn{flex:1;padding:15px;border-radius:14px;font-size:15px;font-weight:700;letter-spacing:-0.012em;transition:all 0.2s var(--ease)}
+.a-btn:active{transform:scale(0.98)}
+.a-btn.cancel{background:var(--surface-2);color:var(--text)}
+.a-btn.send{background:var(--ig-blue);color:#fff}
+.a-btn.send:disabled{opacity:0.35;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="topbar">
+    <div class="topbar-row">
+      <button class="home-btn" onclick="location.href='lesync-design-home.html'" title="ホームに戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/></svg></button>
+      <div class="topbar-title">レッスン管理</div>
+      <div class="topbar-spacer"></div>
+      <div class="theme-toggle" id="themeToggle" data-active="dark">
+        <div class="theme-slider"></div>
+        <button class="active" onclick="setTheme('dark')">🌙</button>
+        <button onclick="setTheme('light')">☀️</button>
+      </div>
+    </div>
+    <!-- サブタブ -->
+    <div class="subtabs" id="subtabs">
+      <div class="subtab active">開催予定</div>
+      <div class="subtab">過去のレッスン</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== 先生ビュー ===== -->
+    <div class="view active" id="teacherView">
+
+      <div class="lesson-group">
+        <div class="lg-head" style="--lc:var(--g-locking)">
+          <div class="lg-main">
+            <div class="lg-lesson">Funky Lockin'</div>
+            <div class="lg-when">11/5 (火) 19:00〜20:30 · Studio WORCLE 渋谷</div>
+          </div>
+          <div class="lg-count"><div class="lg-count-num"><b>5</b>/8</div><div class="lg-count-label">予約</div></div>
+        </div>
+        <div class="attendees">
+          <div class="att-row">
+            <div class="att-avatar" data-av="aya_house" style="background-image:url(data:image/png;base64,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)"></div>
+            <div class="att-main"><div class="att-name">AYA</div><div class="att-time">11/1 14:23 予約</div></div>
+            <button class="pay-check paid" onclick="togglePay(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>支払済</button>
+          </div>
+          <div class="att-row">
+            <div class="att-avatar" data-av="ryo_pop" style="background-image:url(data:image/png;base64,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)"></div>
+            <div class="att-main"><div class="att-name">RYO</div><div class="att-time">11/1 18:05 予約</div></div>
+            <button class="pay-check paid" onclick="togglePay(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>支払済</button>
+          </div>
+          <div class="att-row">
+            <div class="att-avatar" data-av="kenta_hh" style="background-image:url(data:image/png;base64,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)"></div>
+            <div class="att-main"><div class="att-name">KENTA</div><div class="att-time">11/2 09:41 予約</div></div>
+            <button class="pay-check unpaid" onclick="togglePay(this)">未払い</button>
+          </div>
+        </div>
+        <div class="lg-footer">
+          <div class="lg-stat"><span class="lg-stat-dot" style="background:var(--g-popping)"></span>支払済 <b>2</b></div>
+          <div class="lg-stat"><span class="lg-stat-dot" style="background:var(--text-3)"></span>未払い <b>1</b></div>
+          <div class="lg-actions">
+          <button class="ann-btn" onclick="openAnnounce(&quot;Funky Lockin&#39;&quot;, 19, 2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>再告知<span class="ann-left">残り2</span></button>
+          <button class="export-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lesson-group">
+        <div class="lg-head" style="--lc:var(--g-popping)">
+          <div class="lg-main">
+            <div class="lg-lesson">Groove Popping</div>
+            <div class="lg-when">11/8 (金) 20:00〜21:30 · Studio WORCLE 渋谷</div>
+            <span class="vis-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>フォロワーだけに公開</span>
+          </div>
+          <div class="lg-count"><div class="lg-count-num"><b>3</b>/8</div><div class="lg-count-label">予約</div></div>
+        </div>
+        <div class="attendees">
+          <div class="att-row">
+            <div class="att-avatar" data-av="yuki_dance" style="background-image:url(data:image/png;base64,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)"></div>
+            <div class="att-main"><div class="att-name">YUKI</div><div class="att-time">11/3 20:15 予約</div></div>
+            <button class="pay-check unpaid" onclick="togglePay(this)">未払い</button>
+          </div>
+          <div class="att-row">
+            <div class="att-avatar" data-av="aya_house" style="background-image:url(data:image/png;base64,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)"></div>
+            <div class="att-main"><div class="att-name">AYA</div><div class="att-time">11/4 11:30 予約</div></div>
+            <button class="pay-check unpaid" onclick="togglePay(this)">未払い</button>
+          </div>
+        </div>
+        <div class="lg-footer">
+          <div class="lg-stat"><span class="lg-stat-dot" style="background:var(--g-popping)"></span>支払済 <b>0</b></div>
+          <div class="lg-stat"><span class="lg-stat-dot" style="background:var(--text-3)"></span>未払い <b>2</b></div>
+          <div class="lg-actions">
+          <button class="ann-btn" onclick="openAnnounce(&quot;Groove Popping&quot;, 21, 1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>再告知<span class="ann-left">残り1</span></button>
+          <button class="export-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hint">支払いバッジをタップで「支払済／未払い」を切り替え。キャンセルが出た空き枠は、その先生のフォロワーへ自動でお知らせが届きます。</div>
+    </div>
+
+  </div>
+
+  <!-- タブバー -->
+  <div class="tabbar">
+    <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><span>さがす</span></button>
+    <button class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg><span>予約</span></button>
+    <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/><circle cx="12" cy="8" r="4"/></svg><span>フォロー</span></button>
+    <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg><span>マイページ</span></button>
+  </div>
+
+</div>
+
+<!-- ===== 再告知シート ===== -->
+<div class="a-overlay" id="aOverlay" onclick="closeAnnounce()"></div>
+<div class="a-sheet" id="aSheet">
+  <div class="a-handle"></div>
+  <div class="a-title">再告知を送る</div>
+  <div class="a-lesson" id="aLesson">Funky Lockin'</div>
+
+  <div class="a-target">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+    <div class="a-target-text" id="aTarget">まだ予約していないフォロワー <b>19人</b> に届きます。すでに予約した人には送りません。</div>
+  </div>
+
+  <div class="a-label">ひとこと（必須）</div>
+  <textarea class="a-input" id="aMsg" placeholder="例：あと3席空いています。当日参加もOKです。" oninput="checkAnnounce()"></textarea>
+  <div class="a-hint" id="aHint">残り2回。前回の再告知から24時間あけて送れます。満席になったときとキャンセルが出たときは、この回数とは別に自動でお知らせが届きます。</div>
+
+  <div class="a-actions">
+    <button class="a-btn cancel" onclick="closeAnnounce()">やめる</button>
+    <button class="a-btn send" id="aSend" disabled onclick="doAnnounce()">送信する</button>
+  </div>
+</div>
+
+<script>
+function setTheme(mode){
+  document.documentElement.setAttribute('data-theme',mode);
+  const tg=document.getElementById('themeToggle');
+  tg.setAttribute('data-active',mode);
+  tg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  tg.querySelector(mode==='dark'?'button:nth-of-type(1)':'button:nth-of-type(2)').classList.add('active');
+}
+setTheme('dark');
+
+function bindSubtabs(){
+  document.querySelectorAll('.subtab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('.subtab').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+    });
+  });
+}
+bindSubtabs();
+
+// 支払いチェック切り替え
+function togglePay(btn){
+  const paid=btn.classList.contains('paid');
+  if(paid){
+    btn.classList.remove('paid');btn.classList.add('unpaid');btn.innerHTML='未払い';
+  }else{
+    btn.classList.remove('unpaid');btn.classList.add('paid');
+    btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>支払済';
+  }
+}
+
+/* ===== 再告知 =====
+   グループLINEで「まだ空きあります」と流していた行為の代替。
+   無制限に送れると通知全体の信用が落ちるので、1レッスン2回・24時間間隔に制限する。
+   宛先は「まだ予約していないフォロワー」。予約済みの人に空席を知らせても意味がない。 */
+let annRemaining = 2;
+
+function openAnnounce(lessonName, targetCount, remaining){
+  annRemaining = remaining;
+  document.getElementById('aLesson').textContent = lessonName;
+  document.getElementById('aTarget').innerHTML =
+    'まだ予約していないフォロワー <b>' + targetCount + '人</b> に届きます。すでに予約した人には送りません。';
+  document.getElementById('aHint').textContent =
+    '残り' + remaining + '回。前回の再告知から24時間あけて送れます。満席になったときとキャンセルが出たときは、この回数とは別に自動でお知らせが届きます。';
+  document.getElementById('aMsg').value = '';
+  checkAnnounce();
+  document.getElementById('aOverlay').classList.add('show');
+  document.getElementById('aSheet').classList.add('show');
+}
+
+function closeAnnounce(){
+  document.getElementById('aOverlay').classList.remove('show');
+  document.getElementById('aSheet').classList.remove('show');
+}
+
+/* ひとこと必須：空のままでは送れない */
+function checkAnnounce(){
+  const v = document.getElementById('aMsg').value.trim();
+  document.getElementById('aSend').disabled = v.length === 0;
+}
+
+function doAnnounce(){
+  closeAnnounce();
+  setTimeout(function(){
+    alert('再告知を送りました。残り' + (annRemaining - 1) + '回です（デモ）');
+  }, 260);
+}
+
+</script>
+<a href="index.html" id="proto-menu-fab" title="プロトタイプのメニューに戻る">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+メニュー
+</a>
+</body>
+</html>

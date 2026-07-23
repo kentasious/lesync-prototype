@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>LESYNC - レッスン詳細・予約 ラフ</title>
+<style>
+:root {
+  --g-hiphop: #FF6B35; --g-house: #74B9FF; --g-breaking: #FF4D6D;
+  --g-popping: #00B894; --g-locking: #FDCB6E; --g-waacking: #A29BFE;
+  --g-jazz: #FD79A8; --g-krump: #6C5CE7; --g-freestyle: #B2BEC3;
+  --ig-blue: #0095F6;
+  --radius: 16px; --radius-sm: 10px;
+  --ease: cubic-bezier(0.4,0,0.2,1); --maxw: 430px;
+}
+:root, [data-theme="dark"] {
+  --bg:#0B0B0F; --surface:#16161C; --surface-2:#1E1E26;
+  --border:rgba(255,255,255,0.08); --border-strong:rgba(255,255,255,0.14);
+  --text:#F2F2F5; --text-2:#9A9AA5; --text-3:#63636E; --shadow:0 4px 24px rgba(0,0,0,0.4);
+}
+[data-theme="light"] {
+  --bg:#FAFAFB; --surface:#FFFFFF; --surface-2:#F3F3F5;
+  --border:rgba(0,0,0,0.08); --border-strong:rgba(0,0,0,0.14);
+  --text:#16161C; --text-2:#6A6A75; --text-3:#A0A0AB; --shadow:0 4px 20px rgba(0,0,0,0.06);
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-feature-settings:"kern" 1; text-rendering:optimizeLegibility;
+  background:var(--bg); color:var(--text);
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  font-size:17px; line-height:1.29; letter-spacing:-0.022em;
+  transition:background 0.4s var(--ease), color 0.4s var(--ease); min-height:100vh;
+}
+button,input { font-family:inherit; border:none; background:none; color:inherit; }
+button { cursor:pointer; }
+
+.phone {
+  max-width:var(--maxw); margin:0 auto; min-height:100vh;
+  background:var(--bg); position:relative; transition:background 0.4s var(--ease);
+  padding-bottom:100px; overflow:hidden;
+}
+
+/* トップバー */
+.topbar {
+  position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:12px;
+  padding:14px 16px; padding-top:max(14px,env(safe-area-inset-top));
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.icon-btn {
+  width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  background:var(--surface); border:1px solid var(--border); color:var(--text-2); transition:all 0.2s var(--ease);
+}
+.icon-btn:active { transform:scale(0.92); }
+.icon-btn svg { width:18px; height:18px; }
+.topbar-spacer { flex:1; }
+.theme-toggle { display:flex; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:3px; position:relative; }
+.theme-toggle button { width:30px; height:26px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--text-3); z-index:1; transition:color 0.3s var(--ease); }
+.theme-toggle button.active { color:var(--text); }
+.theme-slider { position:absolute; top:3px; left:3px; width:30px; height:26px; border-radius:16px; background:var(--surface-2); border:1px solid var(--border-strong); transition:transform 0.3s var(--ease); }
+.theme-toggle[data-active="light"] .theme-slider { transform:translateX(30px); }
+
+/* ヒーロー（ジャンル色がほのかに効く） */
+.hero {
+  padding:22px 20px 20px; position:relative;
+  background:linear-gradient(160deg, color-mix(in srgb,var(--lc) 20%,transparent), transparent 60%);
+}
+.hero-tags { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+.tag {
+  font-size:12px; font-weight:600; padding:4px 10px; border-radius:6px;
+  background:var(--surface-2); color:var(--text-2); letter-spacing:-0.01em;
+}
+.tag.genre { color:var(--lc); background:color-mix(in srgb,var(--lc) 14%,transparent); }
+.lesson-title { font-size:28px; font-weight:700; letter-spacing:-0.021em; line-height:1.18; }
+.status-inline { display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:13px; font-weight:600; color:var(--g-popping); letter-spacing:-0.01em; }
+/* 終了したレッスンの状態 */
+.status-inline.past { color:var(--text-3); }
+.status-inline.past .status-dot { background:var(--text-3); }
+/* デモ切替（受付中／終了） */
+.demo-bar { padding:10px 16px 0; }
+.demo-switch { display:flex; gap:0; background:var(--surface-2); border-radius:11px; padding:3px; }
+.demo-opt { flex:1; text-align:center; padding:8px; border-radius:8px; font-size:12px; font-weight:700; color:var(--text-3); letter-spacing:-0.01em; transition:all 0.2s var(--ease); }
+.demo-opt.active { background:var(--bg); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,0.18); }
+.demo-note { font-size:10.5px; color:var(--text-3); text-align:center; padding:7px 16px 0; letter-spacing:-0.006em; }
+.status-dot { width:7px; height:7px; border-radius:50%; background:var(--g-popping); }
+
+/* 先生セクション（大きめ・誰のレッスンか明示＝同名対策） */
+.teacher-card {
+  margin:4px 16px 0; padding:16px;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  display:flex; align-items:center; gap:14px; transition:all 0.2s var(--ease);
+}
+.teacher-card:active { transform:scale(0.99); border-color:var(--border-strong); }
+.teacher-avatar {
+  width:54px; height:54px; border-radius:15px; flex-shrink:0;
+  background:var(--lc); background-size:cover; background-position:center; overflow:hidden;
+}
+.teacher-info { flex:1; min-width:0; }
+.teacher-name-row { display:flex; align-items:baseline; gap:8px; }
+.teacher-name { font-size:18px; font-weight:700; letter-spacing:-0.014em; }
+.teacher-handle { font-size:13px; color:var(--text-3); font-weight:500; letter-spacing:-0.006em; }
+.teacher-sub { font-size:12.5px; color:var(--text-2); margin-top:3px; letter-spacing:-0.006em; }
+.follow-btn {
+  padding:8px 16px; border-radius:10px; font-size:13px; font-weight:700; letter-spacing:-0.01em;
+  background:var(--ig-blue); color:#fff; flex-shrink:0; transition:all 0.2s var(--ease);
+}
+.follow-btn:active { transform:scale(0.95); }
+.follow-btn.following { background:var(--surface-2); color:var(--text-2); }
+.chevron { color:var(--text-3); flex-shrink:0; }
+.chevron svg { width:18px; height:18px; }
+
+/* 情報セクション */
+.section { margin-top:24px; padding:0 20px; }
+.section-label {
+  font-size:12px; font-weight:600; letter-spacing:0.04em; color:var(--text-3);
+  text-transform:uppercase; margin-bottom:12px; display:flex; align-items:center; gap:8px;
+}
+.section-label::after { content:""; flex:1; height:1px; background:var(--border); }
+
+.info-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:4px 16px; }
+.info-row { display:flex; align-items:center; gap:13px; padding:14px 0; }
+.info-row + .info-row { border-top:1px solid var(--border); }
+.info-ic { width:34px; height:34px; border-radius:9px; flex-shrink:0; background:var(--surface-2); display:flex; align-items:center; justify-content:center; color:var(--text-2); }
+.info-ic svg { width:18px; height:18px; }
+.info-main { flex:1; min-width:0; }
+.info-label { font-size:12px; color:var(--text-3); letter-spacing:-0.006em; margin-bottom:2px; }
+.info-value { font-size:15px; font-weight:600; letter-spacing:-0.01em; }
+.info-value.mono { font-family:ui-monospace,monospace; font-weight:500; font-size:13px; color:var(--text-2); }
+.info-action { font-size:13px; color:var(--ig-blue); font-weight:600; flex-shrink:0; }
+
+/* 地図プレースホルダ */
+.map-box {
+  height:130px; border-radius:var(--radius); overflow:hidden; margin-top:2px;
+  background:
+    linear-gradient(0deg, color-mix(in srgb,var(--text) 4%,transparent), transparent),
+    repeating-linear-gradient(0deg, var(--surface-2), var(--surface-2) 24px, var(--surface) 24px, var(--surface) 25px),
+    repeating-linear-gradient(90deg, var(--surface-2), var(--surface-2) 24px, var(--surface) 24px, var(--surface) 25px);
+  border:1px solid var(--border); position:relative;
+}
+.map-pin {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-100%);
+  width:28px; height:28px; color:var(--lc);
+}
+.map-pin svg { width:28px; height:28px; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+
+/* 説明文 */
+.desc { font-size:15px; line-height:1.65; letter-spacing:-0.011em; color:var(--text-2); }
+.desc b { color:var(--text); font-weight:600; }
+
+.policy-text { font-size:14px; line-height:1.75; letter-spacing:-0.006em; color:var(--text-2); }
+.policy-text b { color:var(--text); }
+
+/* 予約バー（固定） */
+.book-bar {
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:var(--maxw); z-index:60;
+  display:flex; align-items:center; gap:14px;
+  padding:14px 20px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top, var(--bg) 65%, transparent);
+}
+.book-price { flex-shrink:0; }
+.book-price-label { font-size:11px; color:var(--text-3); }
+.book-price-val { font-size:22px; font-weight:700; letter-spacing:-0.02em; }
+.book-btn {
+  flex:1; padding:15px; border-radius:14px; background:var(--text); color:var(--bg);
+  font-size:16px; font-weight:700; letter-spacing:-0.012em; transition:all 0.2s var(--ease);
+}
+.book-btn:active { transform:scale(0.98); opacity:0.9; }
+
+/* ===== 予約確認シート（レイヤー2・同名対策の最後の砦）===== */
+.overlay {
+  position:fixed; inset:0; z-index:100; background:rgba(0,0,0,0.5);
+  opacity:0; pointer-events:none; transition:opacity 0.3s var(--ease);
+  backdrop-filter:blur(2px);
+}
+.overlay.show { opacity:1; pointer-events:auto; }
+.sheet {
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%) translateY(100%);
+  width:100%; max-width:var(--maxw); z-index:101;
+  background:var(--bg); border-radius:24px 24px 0 0;
+  border-top:1px solid var(--border-strong);
+  padding:8px 20px calc(20px + env(safe-area-inset-bottom));
+  transition:transform 0.35s var(--ease); max-height:90vh; overflow-y:auto;
+}
+.sheet.show { transform:translateX(-50%) translateY(0); }
+.sheet-handle { width:40px; height:5px; border-radius:3px; background:var(--border-strong); margin:8px auto 18px; }
+.sheet-title { font-size:20px; font-weight:700; letter-spacing:-0.017em; text-align:center; margin-bottom:6px; }
+.sheet-sub { font-size:13px; color:var(--text-2); text-align:center; margin-bottom:20px; letter-spacing:-0.01em; }
+
+/* 確認カード：先生を大きく明示 */
+.confirm-teacher {
+  display:flex; align-items:center; gap:14px; padding:16px;
+  background:color-mix(in srgb,var(--lc) 8%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--lc) 25%,transparent);
+  border-radius:var(--radius); margin-bottom:12px;
+}
+.confirm-avatar { width:56px; height:56px; border-radius:15px; flex-shrink:0; background:var(--lc); background-size:cover; background-position:center; overflow:hidden; }
+.confirm-t-name { font-size:18px; font-weight:700; letter-spacing:-0.014em; }
+.confirm-t-handle { font-size:13px; color:var(--text-2); margin-top:2px; letter-spacing:-0.006em; }
+.confirm-warn {
+  display:flex; gap:9px; align-items:flex-start; margin-bottom:16px; padding:11px 13px;
+  background:color-mix(in srgb,var(--ig-blue) 10%,transparent); border-radius:10px;
+  font-size:12.5px; line-height:1.5; color:var(--text-2); letter-spacing:-0.008em;
+}
+.confirm-warn svg { width:16px; height:16px; color:var(--ig-blue); flex-shrink:0; margin-top:1px; }
+.confirm-warn b { color:var(--text); font-weight:600; }
+
+.confirm-detail { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:4px 16px; margin-bottom:20px; }
+.cd-row { display:flex; align-items:center; justify-content:space-between; padding:13px 0; font-size:14px; }
+.cd-row + .cd-row { border-top:1px solid var(--border); }
+.cd-label { color:var(--text-3); letter-spacing:-0.006em; }
+.cd-value { font-weight:600; letter-spacing:-0.01em; text-align:right; }
+.cd-value.price { font-size:17px; }
+
+.sheet-actions { display:flex; gap:10px; }
+.sheet-btn { flex:1; padding:15px; border-radius:14px; font-size:15px; font-weight:700; letter-spacing:-0.012em; transition:all 0.2s var(--ease); }
+.sheet-btn:active { transform:scale(0.98); }
+.sheet-btn.cancel { background:var(--surface-2); color:var(--text-2); flex:0 0 34%; }
+.sheet-btn.confirm { background:var(--lc); color:#1a1a1a; }
+
+/* 完了トースト */
+.done-toast {
+  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%) scale(0.8);
+  z-index:110; background:var(--surface); border:1px solid var(--border-strong);
+  border-radius:20px; padding:28px 32px; text-align:center; box-shadow:var(--shadow);
+  opacity:0; pointer-events:none; transition:all 0.3s var(--ease);
+}
+.done-toast.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
+.done-check { width:54px; height:54px; border-radius:50%; background:var(--g-popping); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; }
+.done-check svg { width:28px; height:28px; color:#fff; }
+.done-text { font-size:16px; font-weight:700; letter-spacing:-0.014em; }
+.done-sub { font-size:12.5px; color:var(--text-2); margin-top:5px; letter-spacing:-0.008em; }
+
+.hint { font-size:11px; color:var(--text-3); text-align:center; padding:20px 24px 8px; line-height:1.7; letter-spacing:-0.01em; }
+
+/* ===== プロトタイプ用：メニューに戻る（本番では削除）===== */
+#proto-menu-fab{
+  position:fixed;right:16px;bottom:16px;z-index:9999;
+  display:flex;align-items:center;gap:7px;
+  padding:11px 15px;border-radius:24px;
+  background:rgba(20,20,26,0.82);color:#fff;
+  border:1px solid rgba(255,255,255,0.18);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:-0.01em;
+  text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.35);
+  transition:transform 0.15s ease,opacity 0.15s ease;cursor:pointer;
+}
+#proto-menu-fab:active{transform:scale(0.94)}
+#proto-menu-fab svg{width:15px;height:15px}
+@media print{#proto-menu-fab{display:none}}
+</style>
+</head>
+<body>
+
+<div class="phone" style="--lc: var(--g-locking);">
+
+  <!-- トップバー -->
+  <div class="topbar">
+    <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="topbar-spacer"></div>
+    <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a1 1 0 001 1h14a1 1 0 001-1v-8"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg></button>
+    <div class="theme-toggle" id="themeToggle" data-active="dark">
+      <div class="theme-slider"></div>
+      <button class="active" onclick="setTheme('dark')">🌙</button>
+      <button onclick="setTheme('light')">☀️</button>
+    </div>
+  </div>
+
+  <!-- ヒーロー -->
+  <!-- デモ切替：受付中／終了したレッスン -->
+  <div class="demo-bar">
+    <div class="demo-switch">
+      <div class="demo-opt active" onclick="setLessonState('open',this)">受付中のレッスン</div>
+      <div class="demo-opt" onclick="setLessonState('past',this)">終了したレッスン</div>
+    </div>
+    <div class="demo-note">※予約履歴からタップすると「終了したレッスン」の状態で開きます</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-tags">
+      <span class="tag genre">Locking</span>
+      <span class="tag">初級</span>
+      <span class="tag">少人数</span>
+    </div>
+    <h1 class="lesson-title">Funky Lockin'</h1>
+    <div class="status-inline" id="statusLine"><span class="status-dot"></span>受付中・残り5席</div>
+  </div>
+
+  <!-- 先生セクション（大きめ＝誰のレッスンか明示）-->
+  <div class="teacher-card" style="cursor:pointer" onclick="location.href='lesync-design-teacher-profile.html'">
+    <div class="teacher-avatar" id="teacherAvatar" style="background-image:url(data:image/png;base64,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)"></div>
+    <div class="teacher-info">
+      <div class="teacher-name-row">
+        <span class="teacher-name">YUKI</span>
+        <span class="teacher-handle">@yuki_dance</span>
+      </div>
+      <div class="teacher-sub">Locking / Popping · 渋谷を中心に活動</div>
+    </div>
+    <button class="follow-btn following" onclick="toggleFollow(this)">フォロー中</button>
+    <span class="chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+  </div>
+
+  <!-- 日時・場所 -->
+  <div class="section">
+    <div class="section-label">日時・場所</div>
+    <div class="info-card">
+      <div class="info-row">
+        <div class="info-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
+        <div class="info-main">
+          <div class="info-label">日時</div>
+          <div class="info-value">11月5日 (火) 19:00〜20:30</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+        <div class="info-main">
+          <div class="info-label">スタジオ</div>
+          <div class="info-value">Studio WORCLE 渋谷</div>
+        </div>
+        <span class="info-action">地図 ›</span>
+      </div>
+    </div>
+    <div class="map-box" style="margin-top:10px">
+      <span class="map-pin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7z"/><circle cx="12" cy="9" r="2.5" fill="#fff"/></svg></span>
+    </div>
+  </div>
+
+  <!-- レッスンについて -->
+  <div class="section">
+    <div class="section-label">レッスンについて</div>
+    <p class="desc">初心者向けの<b>Lockingクラス</b>です。基礎のポイント・ロック・トゥエルなどを、音楽に合わせて楽しく練習します。<b>初めての方大歓迎</b>。動きやすい服装でお越しください。レンタルシューズあり。</p>
+  </div>
+
+  <!-- 支払い方法 -->
+  <div class="section">
+    <div class="section-label">支払い方法</div>
+    <div class="info-card">
+      <div class="info-row">
+        <div class="info-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+        <div class="info-main"><div class="info-value">当日現金</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg></div>
+        <div class="info-main"><div class="info-value">PayPay</div><div class="info-value mono">yuki_dance_pay</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- キャンセルポリシー -->
+  <div class="section">
+    <div class="section-label">キャンセルポリシー</div>
+    <div class="info-card" style="padding:16px">
+      <div class="policy-text"><b>前日23:59まで</b>　無料<br><b>当日キャンセル</b>　要相談</div>
+    </div>
+  </div>
+
+  <div class="hint">
+    予約ボタンを押すと、確認シート（同名対策レイヤー2）が下から出ます。<br>
+    確認シートでは先生の写真・名前・ハンドルを大きく再表示し、「別の先生と間違えていないか」を最後に確認できます。
+  </div>
+
+  <!-- 予約バー -->
+  <div class="book-bar">
+    <div class="book-price">
+      <div class="book-price-label">受講料</div>
+      <div class="book-price-val">¥3,000</div>
+    </div>
+    <button class="book-btn" id="bookBtn" onclick="openSheet()">予約する</button>
+  </div>
+
+  <!-- 予約確認シート -->
+  <div class="overlay" id="overlay" onclick="closeSheet()"></div>
+  <div class="sheet" id="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">この内容で予約しますか？</div>
+    <div class="sheet-sub">先生と日時をご確認ください</div>
+
+    <!-- 先生を大きく明示（同名対策の核心）-->
+    <div class="confirm-teacher">
+      <div class="confirm-avatar" id="confirmAvatar" style="background-image:url(data:image/png;base64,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)"></div>
+      <div>
+        <div class="confirm-t-name">YUKI</div>
+        <div class="confirm-t-handle">@yuki_dance</div>
+      </div>
+    </div>
+
+    <div class="confirm-warn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div>同じ名前の先生が複数いる場合があります。<b>@yuki_dance</b> で間違いないかご確認ください。</div>
+    </div>
+
+    <div class="confirm-detail">
+      <div class="cd-row"><span class="cd-label">レッスン</span><span class="cd-value">Funky Lockin'</span></div>
+      <div class="cd-row"><span class="cd-label">日時</span><span class="cd-value">11/5 (火) 19:00〜20:30</span></div>
+      <div class="cd-row"><span class="cd-label">場所</span><span class="cd-value">Studio WORCLE 渋谷</span></div>
+      <div class="cd-row"><span class="cd-label">受講料</span><span class="cd-value price">¥3,000</span></div>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="sheet-btn cancel" onclick="closeSheet()">戻る</button>
+      <button class="sheet-btn confirm" onclick="confirmBooking()">予約を確定</button>
+    </div>
+  </div>
+
+  <!-- 完了トースト -->
+  <div class="done-toast" id="doneToast">
+    <div class="done-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+    <div class="done-text">予約が完了しました</div>
+    <div class="done-sub">前日にリマインドをお送りします</div>
+  </div>
+
+</div>
+
+<script>
+function setTheme(mode){
+  document.documentElement.setAttribute('data-theme',mode);
+  const tg=document.getElementById('themeToggle');
+  tg.setAttribute('data-active',mode);
+  tg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  tg.querySelector(mode==='dark'?'button:nth-of-type(1)':'button:nth-of-type(2)').classList.add('active');
+}
+setTheme('dark');
+
+function toggleFollow(btn){
+  btn.classList.toggle('following');
+  btn.textContent = btn.classList.contains('following') ? 'フォロー中' : 'フォロー';
+}
+
+/* 受付中／終了したレッスンの切り替え
+   予約履歴からタップした場合は「終了したレッスン」として開く想定。
+   予約バーは記録（受講料）を残しつつ、行き先を再予約の導線に差し替える */
+let lessonState = 'open';
+function setLessonState(state, el){
+  lessonState = state;
+  document.querySelectorAll('.demo-opt').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  const status = document.getElementById('statusLine');
+  const btn = document.getElementById('bookBtn');
+  const label = document.querySelector('.book-price-label');
+  if(state === 'open'){
+    status.className = 'status-inline';
+    status.innerHTML = '<span class="status-dot"></span>受付中・残り5席';
+    label.textContent = '受講料';
+    btn.textContent = '予約する';
+  }else{
+    status.className = 'status-inline past';
+    status.innerHTML = '<span class="status-dot"></span>終了したレッスン・11/5 受講済み';
+    label.textContent = '受講料（記録）';
+    btn.textContent = '今後のレッスンを見る';
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function openSheet(){
+  /* 終了したレッスンでは予約シートを開かず、先生の今後のレッスンへ誘導する */
+  if(lessonState === 'past'){
+    alert('この先生の今後のレッスン一覧へ移動します（デモ）');
+    return;
+  }
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('sheet').classList.add('show');
+}
+function closeSheet(){ document.getElementById('overlay').classList.remove('show'); document.getElementById('sheet').classList.remove('show'); }
+function confirmBooking(){
+  closeSheet();
+  setTimeout(()=>{
+    const t=document.getElementById('doneToast'); t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),2200);
+  },250);
+}
+</script>
+
+<a href="index.html" id="proto-menu-fab" title="プロトタイプのメニューに戻る">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+メニュー
+</a>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>LESYNC - ホーム（役割入口）ラフ</title>
+<style>
+:root {
+  --g-hiphop:#FF6B35; --g-house:#74B9FF; --g-breaking:#FF4D6D;
+  --g-popping:#00B894; --g-locking:#FDCB6E; --g-waacking:#A29BFE;
+  --g-jazz:#FD79A8; --g-krump:#6C5CE7; --g-freestyle:#B2BEC3; --ig-blue:#0095F6;
+  --radius:16px; --radius-sm:10px; --ease:cubic-bezier(0.4,0,0.2,1); --maxw:430px;
+}
+:root, [data-theme="dark"] {
+  --bg:#0B0B0F; --surface:#16161C; --surface-2:#1E1E26;
+  --border:rgba(255,255,255,0.08); --border-strong:rgba(255,255,255,0.14);
+  --text:#F2F2F5; --text-2:#9A9AA5; --text-3:#63636E;
+}
+[data-theme="light"] {
+  --bg:#FAFAFB; --surface:#FFFFFF; --surface-2:#F3F3F5;
+  --border:rgba(0,0,0,0.08); --border-strong:rgba(0,0,0,0.14);
+  --text:#16161C; --text-2:#6A6A75; --text-3:#A0A0AB;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-feature-settings:"kern" 1;text-rendering:optimizeLegibility;
+  background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-size:17px;line-height:1.29;letter-spacing:-0.022em;
+  transition:background 0.4s var(--ease),color 0.4s var(--ease);min-height:100vh;
+}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer}
+.phone{max-width:var(--maxw);margin:0 auto;min-height:100vh;background:var(--bg);transition:background 0.4s var(--ease);display:flex;flex-direction:column}
+
+.topbar{
+  display:flex;align-items:center;gap:12px;
+  padding:16px;padding-top:max(16px,env(safe-area-inset-top));
+}
+.wordmark{font-size:16px;font-weight:700;letter-spacing:0.12em}
+.brand-logo-sm{height:18px;width:auto;display:block}.brand-logo-sm path{fill:var(--text)}
+.wordmark .dim{color:var(--text-3)}
+.topbar-spacer{flex:1}
+.theme-toggle{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px;position:relative}
+.theme-toggle button{width:30px;height:26px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-3);z-index:1;transition:color 0.3s var(--ease)}
+.theme-toggle button.active{color:var(--text)}
+.theme-slider{position:absolute;top:3px;left:3px;width:30px;height:26px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border-strong);transition:transform 0.3s var(--ease)}
+.theme-toggle[data-active="light"] .theme-slider{transform:translateX(30px)}
+
+.content{flex:1;display:flex;flex-direction:column;padding:8px 20px 20px}
+
+/* 挨拶 */
+.greeting{margin:14px 0 26px}
+.greet-hi{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.greet-avatar{width:44px;height:44px;border-radius:13px;background:var(--surface-2);background-size:cover;background-position:center;flex-shrink:0}
+.greet-text{font-size:15px;color:var(--text-2);letter-spacing:-0.01em}
+.greet-name{font-size:26px;font-weight:700;letter-spacing:-0.019em;line-height:1.1;margin-top:2px}
+
+.section-q{font-size:13px;font-weight:600;color:var(--text-3);letter-spacing:0.02em;margin-bottom:14px}
+
+/* 役割カード */
+.role-cards{display:flex;flex-direction:column;gap:14px}
+.role-card{
+  position:relative;overflow:hidden;border-radius:20px;padding:22px;
+  border:1px solid var(--border);background:var(--surface);
+  transition:all 0.2s var(--ease);text-align:left;
+}
+.role-card:active{transform:scale(0.985);border-color:var(--border-strong)}
+.role-card.student{background:linear-gradient(140deg,color-mix(in srgb,var(--g-house) 14%,var(--surface)),var(--surface) 65%)}
+.role-card.teacher{background:linear-gradient(140deg,color-mix(in srgb,var(--g-locking) 14%,var(--surface)),var(--surface) 65%)}
+.rc-icon{width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.rc-icon.student{background:color-mix(in srgb,var(--g-house) 18%,transparent);color:var(--g-house)}
+.rc-icon.teacher{background:color-mix(in srgb,var(--g-locking) 20%,transparent);color:var(--g-locking)}
+.rc-icon svg{width:26px;height:26px}
+.rc-title{font-size:21px;font-weight:700;letter-spacing:-0.017em;margin-bottom:6px}
+.rc-catch{font-size:14.5px;color:var(--text);font-weight:600;line-height:1.5;letter-spacing:-0.01em;margin-bottom:10px}
+.rc-features{font-size:12px;color:var(--text-3);line-height:1.6;letter-spacing:-0.006em;margin-bottom:16px}
+.rc-arrow{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;letter-spacing:-0.01em}
+.rc-arrow.student{color:var(--g-house)}
+.rc-arrow.teacher{color:var(--g-locking)}
+.rc-arrow svg{width:16px;height:16px}
+/* 現在の役割メモ（先生登録済みバッジ等） */
+.rc-badge{position:absolute;top:20px;right:20px;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:-0.005em}
+.rc-badge.active-role{background:color-mix(in srgb,var(--g-popping) 16%,transparent);color:var(--g-popping)}
+.rc-badge.setup{background:var(--surface-2);color:var(--text-3)}
+
+.foot-note{margin-top:auto;padding-top:24px;font-size:11.5px;color:var(--text-3);text-align:center;line-height:1.6;letter-spacing:-0.008em}
+.foot-note b{color:var(--text-2)}
+
+/* ===== プロトタイプ用：メニューに戻る（本番では削除）===== */
+#proto-menu-fab{
+  position:fixed;right:16px;bottom:16px;z-index:9999;
+  display:flex;align-items:center;gap:7px;
+  padding:11px 15px;border-radius:24px;
+  background:rgba(20,20,26,0.82);color:#fff;
+  border:1px solid rgba(255,255,255,0.18);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:-0.01em;
+  text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.35);
+  transition:transform 0.15s ease,opacity 0.15s ease;cursor:pointer;
+}
+#proto-menu-fab:active{transform:scale(0.94)}
+#proto-menu-fab svg{width:15px;height:15px}
+@media print{#proto-menu-fab{display:none}}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="topbar">
+    <div class="wordmark"><svg class="brand-logo-sm" viewBox="0 0 686.13 129.56" xmlns="http://www.w3.org/2000/svg" aria-label="LESYNC"><path d="M5,122.48V6.91h24.61v93.92h48.86v21.66H5Z"/><path d="M101.86,122.48V6.91h81.79v21.14h-57.18v25.13h55.97v21.14h-55.97v26.86h57.18v21.31h-81.79Z"/><path d="M219.52,87.48c8.14,8.49,20.79,15.59,36.73,15.59,13.52,0,20.1-6.41,20.1-13,0-8.66-10.05-11.61-23.39-14.73-18.89-4.33-43.15-9.53-43.15-35.35,0-19.23,16.63-34.83,43.84-34.83,18.37,0,33.62,5.54,45.05,16.11l-13.69,18.02c-9.36-8.66-21.83-12.65-33.1-12.65s-16.98,4.85-16.98,11.78c0,7.8,9.7,10.22,23.05,13.34,19.06,4.33,43.32,10.05,43.32,35.7,0,21.14-15.08,37.08-46.27,37.08-22.18,0-38.12-7.45-49.04-18.37l13.52-18.71Z"/><path d="M356.41,122.48v-47.3L311.88,6.91h28.07l28.76,46.44,28.42-46.44h28.07l-44.19,68.27v47.3h-24.61Z"/><path d="M523.79,122.48l-55.1-77.63v77.63h-24.61V6.91h25.3l53.54,74.86V6.91h24.61v115.58h-23.74Z"/><path d="M571.27,64.78c0-35.52,26.86-59.78,60.65-59.78,26.34,0,41.07,13.86,49.21,28.24l-21.14,10.4c-4.85-9.36-15.25-16.81-28.07-16.81-20.1,0-35.35,16.11-35.35,37.95s15.25,37.95,35.35,37.95c12.82,0,23.22-7.28,28.07-16.81l21.14,10.22c-8.32,14.38-22.87,28.42-49.21,28.42-33.79,0-60.65-24.26-60.65-59.78Z"/></svg></div>
+    <div class="topbar-spacer"></div>
+    <div class="theme-toggle" id="themeToggle" data-active="dark">
+      <div class="theme-slider"></div>
+      <button class="active" onclick="setTheme('dark')">🌙</button>
+      <button onclick="setTheme('light')">☀️</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- 挨拶 -->
+    <div class="greeting">
+      <div class="greet-hi">
+        <div class="greet-avatar" id="greetAvatar" style="background-image:url(data:image/png;base64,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)"></div>
+        <div>
+          <div class="greet-text">おかえりなさい</div>
+        </div>
+      </div>
+      <div class="greet-name">YUKI さん</div>
+    </div>
+
+    <div class="section-q">今日はどちらで使いますか？</div>
+
+    <!-- 役割カード -->
+    <div class="role-cards">
+
+      <!-- 生徒として -->
+      <button class="role-card student" onclick="location.href='lesync-design-lesson-list.html'">
+        <div class="rc-icon student">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        </div>
+        <div class="rc-title">生徒として</div>
+        <div class="rc-catch">好きな先生のレッスンを見つけよう。</div>
+        <div class="rc-features">予約管理・レッスン検索・先生フォロー・メッセージ</div>
+        <div class="rc-arrow student">レッスンを探す<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </button>
+
+      <!-- 先生として -->
+      <button class="role-card teacher" onclick="location.href='lesync-design-booking-teacher.html'">
+        <div class="rc-icon teacher">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10.5"/><circle cx="12" cy="17" r="3.5"/><path d="M12 3l6 2"/></svg>
+        </div>
+        <div class="rc-title">先生として</div>
+        <div class="rc-catch">あなただけのレッスンを届けよう。</div>
+        <div class="rc-features">レッスン作成・予約管理・プロフィール・メッセージ</div>
+        <div class="rc-arrow teacher">レッスンを管理<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </button>
+
+    </div>
+
+    <div class="foot-note">
+      1つのアカウントで<b>生徒としても先生としても</b>使えます。<br>
+      いつでもこの画面から切り替えられます。
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function setTheme(mode){
+  document.documentElement.setAttribute('data-theme',mode);
+  const tg=document.getElementById('themeToggle');
+  tg.setAttribute('data-active',mode);
+  tg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  tg.querySelector(mode==='dark'?'button:nth-of-type(1)':'button:nth-of-type(2)').classList.add('active');
+}
+setTheme('dark');
+</script>
+<a href="index.html" id="proto-menu-fab" title="プロトタイプのメニューに戻る">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+メニュー
+</a>
+</body>
+</html>

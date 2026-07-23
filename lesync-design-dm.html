@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>LESYNC - メッセージ ラフ</title>
+<style>
+:root {
+  --g-hiphop:#FF6B35; --g-house:#74B9FF; --g-breaking:#FF4D6D;
+  --g-popping:#00B894; --g-locking:#FDCB6E; --g-waacking:#A29BFE;
+  --g-jazz:#FD79A8; --g-krump:#6C5CE7; --g-freestyle:#B2BEC3; --ig-blue:#0095F6;
+  --radius:16px; --radius-sm:10px; --ease:cubic-bezier(0.4,0,0.2,1); --maxw:430px;
+}
+:root, [data-theme="dark"] {
+  --bg:#0B0B0F; --surface:#16161C; --surface-2:#1E1E26;
+  --border:rgba(255,255,255,0.08); --border-strong:rgba(255,255,255,0.14);
+  --text:#F2F2F5; --text-2:#9A9AA5; --text-3:#63636E;
+  --bubble-me:#3A6FE0; --bubble-you:#1E1E26;
+}
+[data-theme="light"] {
+  --bg:#FAFAFB; --surface:#FFFFFF; --surface-2:#F3F3F5;
+  --border:rgba(0,0,0,0.08); --border-strong:rgba(0,0,0,0.14);
+  --text:#16161C; --text-2:#6A6A75; --text-3:#A0A0AB;
+  --bubble-me:#0095F6; --bubble-you:#EAEAEC;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-feature-settings:"kern" 1;text-rendering:optimizeLegibility;
+  background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-size:17px;line-height:1.29;letter-spacing:-0.022em;
+  transition:background 0.4s var(--ease),color 0.4s var(--ease);min-height:100vh;
+}
+button,input{font-family:inherit;border:none;background:none;color:inherit;outline:none}
+button{cursor:pointer}
+.phone{max-width:var(--maxw);margin:0 auto;min-height:100vh;background:var(--bg);transition:background 0.4s var(--ease);position:relative;overflow:hidden}
+
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;
+  padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));
+  background:color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);
+}
+.home-btn,.icon-btn{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--border);color:var(--text-2);transition:all 0.2s var(--ease);flex-shrink:0}
+.home-btn:active,.icon-btn:active{transform:scale(0.92)}
+.home-btn svg,.icon-btn svg{width:18px;height:18px}
+.topbar-title{font-size:20px;font-weight:700;letter-spacing:-0.017em}
+/* 自分のハンドル（タップでマイページ） */
+.my-handle{display:flex;align-items:center;gap:4px;padding:2px 4px}
+.my-handle-name{font-size:19px;font-weight:700;letter-spacing:-0.017em;color:var(--text)}
+.my-handle svg{width:17px;height:17px;color:var(--text-2)}
+.my-handle:active{opacity:0.6}
+/* 新規メッセージ作成ボタン */
+.compose-btn{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--border);color:var(--text);transition:all 0.2s var(--ease);flex-shrink:0}
+.compose-btn:active{transform:scale(0.92)}
+.compose-btn svg{width:18px;height:18px}
+.topbar-spacer{flex:1}
+.theme-toggle{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px;position:relative}
+.theme-toggle button{width:30px;height:26px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-3);z-index:1;transition:color 0.3s var(--ease)}
+.theme-toggle button.active{color:var(--text)}
+.theme-slider{position:absolute;top:3px;left:3px;width:30px;height:26px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border-strong);transition:transform 0.3s var(--ease)}
+.theme-toggle[data-active="light"] .theme-slider{transform:translateX(30px)}
+
+/* ===== ビュー切り替え ===== */
+.view{display:none}
+.view.active{display:block}
+
+/* ===== トーク一覧 ===== */
+.dm-search{padding:12px 16px}
+.dm-search-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:10px 13px}
+.dm-search-box svg{width:16px;height:16px;color:var(--text-3)}
+.dm-search-box input{flex:1;font-size:15px;letter-spacing:-0.016em;color:var(--text)}
+.dm-search-box input::placeholder{color:var(--text-3)}
+
+.thread-list{padding:0 8px}
+/* メッセージリクエストの入口 */
+.request-entry{display:flex;align-items:center;gap:12px;padding:11px 12px;margin:0 0 4px;border-radius:14px;transition:background 0.15s var(--ease)}
+.request-entry:active{background:var(--surface)}
+.request-ic{width:56px;height:56px;border-radius:16px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--text-2);flex-shrink:0}
+.request-ic svg{width:24px;height:24px}
+.request-main{flex:1;min-width:0}
+.request-title{font-size:15px;font-weight:600;letter-spacing:-0.011em}
+.request-sub{font-size:14px;color:var(--text-3);margin-top:2px;letter-spacing:-0.008em}
+.request-count{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--text-3);color:var(--bg);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.request-chevron{color:var(--text-3);flex-shrink:0}
+.request-chevron svg{width:18px;height:18px}
+.thread{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;transition:background 0.15s var(--ease)}
+.thread:active{background:var(--surface)}
+.thread-avatar{width:56px;height:56px;border-radius:16px;background:var(--surface-2);background-size:cover;background-position:center;flex-shrink:0;position:relative}
+.thread-online{position:absolute;bottom:-1px;right:-1px;width:14px;height:14px;border-radius:50%;background:var(--g-popping);border:2.5px solid var(--bg)}
+.thread-main{flex:1;min-width:0}
+.thread-top{display:flex;align-items:baseline;gap:8px}
+.thread-name{font-size:15px;font-weight:600;letter-spacing:-0.011em;white-space:nowrap}
+.thread-handle{font-size:11.5px;color:var(--text-3);letter-spacing:-0.006em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread-time{margin-left:auto;font-size:11px;color:var(--text-3);flex-shrink:0}
+.thread-preview{font-size:14px;color:var(--text-3);margin-top:2px;letter-spacing:-0.008em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.thread.unread .thread-preview{color:var(--text);font-weight:600}
+.thread-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--ig-blue);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* リリース初期無料バナー */
+.free-banner{
+  margin:4px 16px 12px;padding:12px 14px;border-radius:12px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--g-popping) 12%,var(--surface)),var(--surface));
+  border:1px solid color-mix(in srgb,var(--g-popping) 25%,transparent);
+  display:flex;align-items:center;gap:10px;
+}
+.free-banner svg{width:18px;height:18px;color:var(--g-popping);flex-shrink:0}
+.free-banner-text{font-size:12px;color:var(--text-2);line-height:1.5;letter-spacing:-0.008em}
+.free-banner-text b{color:var(--text)}
+
+/* ===== トーク画面 ===== */
+.chat-header{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:11px;
+  padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+  background:color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);
+}
+.chat-back{color:var(--text-2);flex-shrink:0;display:flex;align-items:center}
+.chat-back svg{width:24px;height:24px}
+.chat-avatar{width:38px;height:38px;border-radius:11px;background:var(--surface-2);background-size:cover;background-position:center;flex-shrink:0}
+.chat-hinfo{flex:1;min-width:0}
+.chat-hname{font-size:15px;font-weight:700;letter-spacing:-0.012em;display:flex;align-items:center;gap:6px}
+.chat-hhandle{font-size:11.5px;color:var(--text-3);letter-spacing:-0.006em}
+
+.chat-body{padding:16px 16px 20px;min-height:calc(100vh - 200px);display:flex;flex-direction:column;gap:3px}
+.day-sep{text-align:center;font-size:11px;color:var(--text-3);margin:12px 0;letter-spacing:0.01em}
+.msg{max-width:72%;padding:9px 14px;border-radius:18px;font-size:15px;line-height:1.35;letter-spacing:-0.011em;word-break:break-word}
+.msg-you{align-self:flex-start;background:var(--bubble-you);color:var(--text);border-bottom-left-radius:6px}
+.msg-me{align-self:flex-end;background:var(--bubble-me);color:#fff;border-bottom-right-radius:6px}
+.msg-row{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.msg-time{font-size:10px;color:var(--text-3);padding:0 6px}
+.msg-time.me{align-self:flex-end}
+.msg-time.you{align-self:flex-start}
+
+/* 予約コンテキストの引用（DMは予約から始まることが多い） */
+.ctx-card{align-self:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 14px;margin:6px 0 10px;max-width:88%;display:flex;align-items:center;gap:10px}
+.ctx-ic{width:32px;height:32px;border-radius:8px;background:color-mix(in srgb,var(--g-locking) 15%,transparent);color:var(--g-locking);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ctx-ic svg{width:16px;height:16px}
+.ctx-main{flex:1;min-width:0}
+.ctx-title{font-size:13px;font-weight:700;letter-spacing:-0.01em}
+.ctx-sub{font-size:11px;color:var(--text-3);margin-top:1px}
+
+/* 入力バー */
+.chat-input-bar{
+  position:sticky;bottom:0;display:flex;align-items:flex-end;gap:10px;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--bg) 90%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);
+}
+.chat-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:11px 16px;font-size:15px;color:var(--text);letter-spacing:-0.014em;max-height:100px}
+.chat-input::placeholder{color:var(--text-3)}
+.send-btn{width:40px;height:40px;border-radius:50%;background:var(--ig-blue);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s var(--ease)}
+.send-btn:active{transform:scale(0.9)}
+.send-btn svg{width:19px;height:19px}
+
+/* 課金導線（相手が無料 or 自分が無料でDMできない時） */
+.upgrade-bar{
+  padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+  background:var(--surface);border-top:1px solid var(--border);
+}
+.upgrade-msg{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.upgrade-ic{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--ig-blue) 15%,transparent);color:var(--ig-blue);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.upgrade-ic svg{width:18px;height:18px}
+.upgrade-text{font-size:12.5px;color:var(--text-2);line-height:1.5;letter-spacing:-0.008em}
+.upgrade-text b{color:var(--text)}
+.upgrade-btn{width:100%;padding:14px;border-radius:13px;background:var(--ig-blue);color:#fff;font-size:15px;font-weight:700;letter-spacing:-0.012em;transition:all 0.2s var(--ease)}
+.upgrade-btn:active{transform:scale(0.98)}
+
+/* ===== 送信できない状態 ===== */
+/* デモ切替 */
+.state-demo{
+  display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;
+  border-bottom:1px solid var(--border);background:var(--bg);
+}
+.state-opt{
+  font-size:11px;font-weight:700;padding:6px 11px;border-radius:20px;letter-spacing:-0.008em;
+  background:var(--surface);border:1px solid var(--border);color:var(--text-3);
+  transition:all 0.15s var(--ease);
+}
+.state-opt.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+/* 案内の帯（入力欄の上に出す） */
+.send-notice{
+  display:none;gap:10px;align-items:flex-start;
+  padding:13px 16px;background:var(--surface);border-top:1px solid var(--border);
+}
+.send-notice.show{display:flex}
+.sn-ic{
+  width:32px;height:32px;border-radius:9px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--surface-2);color:var(--text-3);
+}
+.sn-ic svg{width:17px;height:17px}
+.send-notice.action .sn-ic{background:color-mix(in srgb,var(--ig-blue) 15%,transparent);color:var(--ig-blue)}
+.sn-main{flex:1;min-width:0}
+.sn-text{font-size:12.5px;color:var(--text-2);line-height:1.55;letter-spacing:-0.008em}
+.sn-text b{color:var(--text);font-weight:600}
+.sn-cta{
+  display:none;width:100%;margin-top:11px;padding:13px;border-radius:12px;
+  background:var(--ig-blue);color:#fff;font-size:14.5px;font-weight:700;letter-spacing:-0.012em;
+  transition:all 0.2s var(--ease);
+}
+.sn-cta.show{display:block}
+.sn-cta:active{transform:scale(0.98)}
+
+/* 入力欄の無効化 */
+.chat-input-bar.disabled{opacity:0.5}
+.chat-input-bar.disabled .chat-input{pointer-events:none;background:var(--surface-2)}
+.chat-input-bar.disabled .send-btn{background:var(--surface-2);color:var(--text-3);pointer-events:none}
+
+.hint{font-size:11px;color:var(--text-3);text-align:center;padding:16px 24px;line-height:1.7;letter-spacing:-0.01em}
+
+/* ブロック・通報メニュー */
+.menu-overlay{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,0.4);opacity:0;pointer-events:none;transition:opacity 0.25s var(--ease)}
+.menu-overlay.show{opacity:1;pointer-events:auto}
+.action-sheet{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);
+  width:100%;max-width:var(--maxw);z-index:91;padding:8px 12px calc(12px + env(safe-area-inset-bottom));
+  transition:transform 0.3s var(--ease);
+}
+.action-sheet.show{transform:translateX(-50%) translateY(0)}
+.action-group{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:8px}
+.action-item{display:flex;align-items:center;gap:12px;padding:15px 18px;font-size:16px;letter-spacing:-0.012em;transition:background 0.15s var(--ease);width:100%;text-align:left}
+.action-item+.action-item{border-top:1px solid var(--border)}
+.action-item:active{background:var(--surface-2)}
+.action-item svg{width:20px;height:20px;flex-shrink:0}
+.action-item.danger{color:var(--g-breaking)}
+.action-item.cancel{justify-content:center;color:var(--text-2);font-weight:600}
+
+/* タブバー */
+.tabbar{
+  display:flex;padding:8px 16px calc(8px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--bg) 90%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);
+}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--text-3)}
+.tab svg{width:22px;height:22px}
+.tab span{font-size:10px;font-weight:600}
+.tab.active{color:var(--text)}
+
+/* ===== プロトタイプ用：メニューに戻る（本番では削除）===== */
+#proto-menu-fab{
+  position:fixed;right:16px;bottom:16px;z-index:9999;
+  display:flex;align-items:center;gap:7px;
+  padding:11px 15px;border-radius:24px;
+  background:rgba(20,20,26,0.82);color:#fff;
+  border:1px solid rgba(255,255,255,0.18);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:-0.01em;
+  text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.35);
+  transition:transform 0.15s ease,opacity 0.15s ease;cursor:pointer;
+}
+#proto-menu-fab:active{transform:scale(0.94)}
+#proto-menu-fab svg{width:15px;height:15px}
+@media print{#proto-menu-fab{display:none}}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ============ トーク一覧 ============ -->
+  <div class="view active" id="listView">
+    <div class="topbar">
+      <button class="home-btn" onclick="location.href='lesync-design-home.html'" title="ホームに戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/></svg></button>
+      <button class="my-handle" onclick="location.href='lesync-design-teacher-profile.html'" title="マイページへ">
+        <span class="my-handle-name">@yuki_dance</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="topbar-spacer"></div>
+      <button class="compose-btn" title="新規メッセージ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
+      <div class="theme-toggle" id="themeToggle" data-active="dark">
+        <div class="theme-slider"></div>
+        <button class="active" onclick="setTheme('dark')">🌙</button>
+        <button onclick="setTheme('light')">☀️</button>
+      </div>
+    </div>
+
+    <div class="dm-search">
+      <div class="dm-search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        <input placeholder="名前・ハンドルで検索">
+      </div>
+    </div>
+
+    <!-- リリース初期無料バナー -->
+    <div class="free-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6"/><rect x="2" y="7" width="20" height="5" rx="1"/><path d="M12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+      <div class="free-banner-text"><b>リリース記念・3ヶ月無料キャンペーン中。</b>今なら誰とでもメッセージできます（〜1月末）。</div>
+    </div>
+
+    <div class="thread-list">
+      <!-- メッセージリクエスト入口 -->
+      <div class="request-entry" onclick="openRequests()">
+        <div class="request-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H5.2L4 17.2V4z"/><circle cx="9" cy="10" r="0.5" fill="currentColor"/><circle cx="12" cy="10" r="0.5" fill="currentColor"/><circle cx="15" cy="10" r="0.5" fill="currentColor"/></svg></div>
+        <div class="request-main">
+          <div class="request-title">メッセージリクエスト</div>
+          <div class="request-sub">つながっていない人からの新着 2件</div>
+        </div>
+        <span class="request-count">2</span>
+        <span class="request-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+      </div>
+
+      <div class="thread unread" onclick="openChat()">
+        <div class="thread-avatar" data-av="yuki_dance" style="background-image:url(data:image/png;base64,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)"><span class="thread-online"></span></div>
+        <div class="thread-main">
+          <div class="thread-top">
+            <span class="thread-name">YUKI</span>
+            <span class="thread-handle">@yuki_dance</span>
+            <span class="thread-time">19:42</span>
+          </div>
+          <div class="thread-preview">明日のレッスン、楽しみにしてます！持ち物は特にないので、動きやすい服装で〜</div>
+        </div>
+      </div>
+      <div class="thread" onclick="openChat()">
+        <div class="thread-avatar" data-av="kenta_hh" style="background-image:url(data:image/png;base64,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)"></div>
+        <div class="thread-main">
+          <div class="thread-top">
+            <span class="thread-name">KENTA</span>
+            <span class="thread-handle">@kenta_hh</span>
+            <span class="thread-time">昨日</span>
+          </div>
+          <div class="thread-preview">こちらこそありがとうございました！また来てくださいね</div>
+        </div>
+      </div>
+      <div class="thread unread" onclick="openChat()">
+        <div class="thread-avatar" data-av="aya_house" style="background-image:url(data:image/png;base64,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)"></div>
+        <div class="thread-main">
+          <div class="thread-top">
+            <span class="thread-name">AYA</span>
+            <span class="thread-handle">@aya_house</span>
+            <span class="thread-time">昨日</span>
+          </div>
+          <div class="thread-preview">振替の件、了解しました！11/15でお願いします</div>
+        </div>
+        <span class="thread-badge">2</span>
+      </div>
+      <div class="thread" onclick="openChat()">
+        <div class="thread-avatar" data-av="ryo_pop" style="background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAIAAAAiOjnJAAAHdklEQVR4nO3dTXMUVRQG4Nszk0nij/EfKGi59B8gWKVVlp8ESGLkI4QEcUNRGiAkRAOisnHNTkXxe+OGjVVW+bXxJ6hIknHR1jiVSTrd033uOe+571Oz0UqN597z9unpywSzj//4IRA1rdPr9bRrIIda2gWQTwwWiejwRkgSOLFIBINFIvhUSCI4sUgEg0UiGCwSweMGEsGJRSIYLBLB4wYSwYlFIhgsEsGnQhLBiUUiGCwSwWCRCB43kAhOLBLBYJEIHjeQCE4sEsFgkQg+FZKIjnYBRs0/dqj8D5//6rZcJaCyW79/r12DvkoxKoNRSzpYjedpWLIJy95PL1hn5fM0bCmxhCUULJU8DUskYUkEy0ikBrmPV3bzt++0axC08Pgz2iUUWfzyI+0SpLgNlvFIDXIZL58n70CpCmjVlpTd8DWxziE36Zyj0eVqYkGnKuDXP8hPsHx0xccqgptguelH8LKWbOPXb7VrqGvxwGHtEpq3cO9D7RJqgZ9YLlMV8NeFHSz03S8GvbpWLwTQF/S+l7R44LD6Po/2Qp1YSwmkKge6Ushgge71yBDXm737yzfaNVRz/uAR7RJ0zH/xgXYJFUBOLLIPLFjJjquAtnawYBEKpOMGrEtWwvmDR9S7UPLF3ysscv/OcvEPPPr0VJxK4GTrIE+Fb8YaV/uGaS/RQnYG4fGQv2L/n5HzNPwO0gmDaFl2/eevtWvY34UnnhV65/p5KiCXsNOf3xJ656Yk/VQomqoI729Zon/xWrSW5/+hxkeX/a6lOLHiD5IER1e2Zv4z1lvNfcBSb3CDo+uU7Y9ZCU0s9VQZqSGOVI4b7HT0/p3lRuaW8cYlMbHspCpnrR4J/oNls4s2q2oQwB9C12G5fzVrU+9L8cvzxLKcqpz9CkfmOVikyO1TIcowGPkh0XjjfE4slFTlsKotyWewSB1AsOY+u1np5xEHQNWaq+5JfADHDZU+SiCmKlepcvWOJH3cQIoYLBKRXfnpnnYNpVx86rl9fwb3PthX5uhh9tMbESqpiROLRMAEC+IyjQBlHzCeCss8Gzq4D4YSq1DvgsOnwhmQi1UO0A4gBYuAgAUL6JJtHNbanXy7wccHrNxe33fA6hTYxAohTH+yoV2CArhV4wUr+JpPZSCuF/VX7Ov/EtWTh84O/uPd20v1KpJ65zxVcG2CnFi5Otfxjt7v+m8svDPirMoBByuMuu97dbp+tpp9Z9xUhRBaPUCDC6i6+8U9rpOtZt95x7q0t7wy7ImVg76yd+VgRR6CRQYxWCQC9bghNXBtSm5iFZ8q1TlzkntnRMkFK+zd4/q9l3tnOPDHDaMZ7nRTvRd6Z+0tryy79OPd+suO7/mHf2qXEM/G2CPaJVSW4q2QIuBTIQDEHnFikQgGi0SgBus9wM+zowFdqZPvvDsG2iDUiUXGMVgkAvi4Yb0z+cLmX9pVyFrvTGqXMCJOLBKBHSzcC7oM6NXxqdAu6NZgTywyCz5Y19sT2iWIQF8XfLDIJuDjhr619sSLW39rV9GkNfBxFTixSIiTYDm4xPt8rMXPccNqa/yl7QfaVdS12hoPLjriZGKRNa6Ctdoa1y6hFvT6B3l4Khx0rTX+MuYN8ZqjVAVnEyuH2CHEmos5DFZA6xNWtSX5DFbA6RZKnVX5OW4YtpJ1X+n9o11FkZWs6+NwYZjbiZVbybraJezJcm31OQ9WsNo/m1U1yNtxw66uZt1XLd0Tr3pPVUhhYuXs9NJOJaI62gXEk3dUcXQlEqmc56dCa5La6lQm1mvhoXYJ/9dwJYzpVhKB/2BZiNQOeUm+4+U2WAbztIPvAebwuOGo+UjtkCfssq94eTtugEtVH27lu/JzK3TQmKOORpeH44apbFO7hCbl8VruYV/z8LdCZ6nqQ18X8GWBvvX7yhcIOrpQnwqPeU9V31S2+Q5gtiBvhemkKoe4XrxgIe5yfXCrRpqxcJvbrHz5KLdFmOOG460t7RJMOJZtvr3d1q5ifxi3QqZqEMRuAAQLYh8js78nrV4Ill/2d1DL8daWencKXqYn1gmmqpDl/bEbLMu7ZofZXTL6VDjd3tYuAcaJ1talLXMDwlxB5IPFYHFcVWVwx8wFy+AeQbC2b7aOG6ztDpbp9rZ6By0eN8wwVbXZ2UNDwSJPrBw3zKJ+49Ccmfb2xc1MuwobE4upapaF/TQRLPJH/6nQwuXlz2ynx6dCckg5WK9zXInR3VvNYDFV0hR32MpxAwnR6q/axJrz8DdfANDaZ354JxE6xw0cVzHNjfG4gbxQCNYbHFfRxd9zladC/T8iTVDkRvNWSCJiB+tkl+NKR+Sd58QiEVGPGziudJ3sZjxuIGwMFomId9xwepwh1neqm114EOM3edhsEsFgkQh+1y45cToeaWKd4QcsM+L0gv0mEQwWieB33lMUoekxJtb8BMBfeJ+UCB3hrZBE8LghUdJ958QiEQwWieBTYaKk+86JRSLEg7UwifE/bkyNdF84sUgEjxvSJdp6TiwSwWCRCB43pEu09ZxYJILBIhF8KkwXnwoJD4NFIv4FA2vgNZ3GrG4AAAAASUVORK5CYII=)"></div>
+        <div class="thread-main">
+          <div class="thread-top">
+            <span class="thread-name">RYO</span>
+            <span class="thread-handle">@ryo_pop</span>
+            <span class="thread-time">11/1</span>
+          </div>
+          <div class="thread-preview">来週のクラス、参加できそうです</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hint">つながっていない人からの初回DMは「メッセージリクエスト」に届き、承認するまで通常トークに入りません。<br>予約でつながった相手からは直接届きます。トーク画面の「…」からブロック・通報ができます。</div>
+
+    <div class="tabbar">
+      <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><span>さがす</span></button>
+      <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg><span>予約</span></button>
+      <button class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg><span>メッセージ</span></button>
+      <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg><span>マイページ</span></button>
+    </div>
+  </div>
+
+  <!-- ============ トーク画面 ============ -->
+  <div class="view" id="chatView">
+    <div class="chat-header">
+      <button class="chat-back" onclick="closeChat()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="chat-avatar" data-av="yuki_dance" style="background-image:url(data:image/png;base64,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)"></div>
+      <div class="chat-hinfo">
+        <div class="chat-hname">YUKI</div>
+        <div class="chat-hhandle">@yuki_dance</div>
+      </div>
+      <button class="icon-btn" onclick="openMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>
+    </div>
+
+    <!-- デモ切替：送信可否の4状態（実装では message_send_status() の戻り値） -->
+    <div class="state-demo">
+      <button class="state-opt active" onclick="setSendState('ok',this)">送信できる</button>
+      <button class="state-opt" onclick="setSendState('recipient_no_plan',this)">相手が無料</button>
+      <button class="state-opt" onclick="setSendState('sender_no_plan',this)">自分が無料</button>
+      <button class="state-opt" onclick="setSendState('unavailable',this)">その他</button>
+    </div>
+
+    <div class="chat-body">
+      <!-- 予約コンテキスト -->
+      <div class="ctx-card">
+        <div class="ctx-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/></svg></div>
+        <div class="ctx-main">
+          <div class="ctx-title">Funky Lockin'</div>
+          <div class="ctx-sub">11/5 (火) 19:00〜 の予約について</div>
+        </div>
+      </div>
+
+      <div class="day-sep">11月4日</div>
+
+      <div class="msg-row">
+        <div class="msg msg-me">こんばんは！明日のFunky Lockin'予約しました。初めてなので緊張してます🙏</div>
+        <span class="msg-time me">19:30</span>
+      </div>
+
+      <div class="msg-row">
+        <div class="msg msg-you">予約ありがとうございます！初めてでも全然大丈夫ですよ〜</div>
+        <div class="msg msg-you">基礎からゆっくりやるので安心してください</div>
+        <span class="msg-time you">19:38</span>
+      </div>
+
+      <div class="msg-row">
+        <div class="msg msg-me">よかったです！持ち物とかありますか？</div>
+        <span class="msg-time me">19:40</span>
+      </div>
+
+      <div class="msg-row">
+        <div class="msg msg-you">明日のレッスン、楽しみにしてます！持ち物は特にないので、動きやすい服装で〜</div>
+        <span class="msg-time you">19:42</span>
+      </div>
+    </div>
+
+    <!-- 送信できない理由の案内（message_send_status に対応） -->
+    <div class="send-notice" id="sendNotice">
+      <div class="sn-ic" id="snIc"></div>
+      <div class="sn-main">
+        <div class="sn-text" id="snText"></div>
+        <button class="sn-cta" id="snCta">スタンダードプランを見る（¥290/月）</button>
+      </div>
+    </div>
+
+    <!-- 入力バー（送信できない状態では無効化する） -->
+    <div class="chat-input-bar" id="inputBar">
+      <input class="chat-input" id="chatInput" placeholder="メッセージを入力">
+      <button class="send-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ブロック・通報メニュー -->
+  <div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+  <div class="action-sheet" id="actionSheet">
+    <div class="action-group">
+      <button class="action-item" onclick="closeMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+        プロフィールを見る
+      </button>
+      <button class="action-item" onclick="closeMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+        通知をオフにする
+      </button>
+    </div>
+    <div class="action-group">
+      <button class="action-item danger" onclick="closeMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/></svg>
+        ブロックする
+      </button>
+      <button class="action-item danger" onclick="closeMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4h13l-2 4 2 4H4"/></svg>
+        通報する
+      </button>
+    </div>
+    <div class="action-group">
+      <button class="action-item cancel" onclick="closeMenu()">キャンセル</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function setTheme(mode){
+  document.documentElement.setAttribute('data-theme',mode);
+  const tg=document.getElementById('themeToggle');
+  tg.setAttribute('data-active',mode);
+  tg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  tg.querySelector(mode==='dark'?'button:nth-of-type(1)':'button:nth-of-type(2)').classList.add('active');
+}
+setTheme('dark');
+
+function openChat(){
+  document.getElementById('listView').classList.remove('active');
+  document.getElementById('chatView').classList.add('active');
+  window.scrollTo(0,0);
+}
+function closeChat(){
+  document.getElementById('chatView').classList.remove('active');
+  document.getElementById('listView').classList.add('active');
+}
+function openMenu(){
+  document.getElementById('menuOverlay').classList.add('show');
+  document.getElementById('actionSheet').classList.add('show');
+}
+function closeMenu(){
+  document.getElementById('menuOverlay').classList.remove('show');
+  document.getElementById('actionSheet').classList.remove('show');
+}
+function openRequests(){
+  // デモでは通常のトークを開く（実際はリクエスト一覧へ）
+  openChat();
+}
+
+/* ===== 送信可否の状態 =====
+   実装では RPC の message_send_status() が返す4値をそのまま使う。
+   トーク画面を開いた時点で判定し、送れないなら入力欄を無効化して理由を出す。
+   送信ボタンを押してから弾かれるより、書き始める前に分かるほうが親切。 */
+const SEND_STATES = {
+  ok: null,
+  recipient_no_plan: {
+    action: false,
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12.5"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    text: '<b>相手がメッセージを利用できるプランではないため、送信できません。</b>相手がプランに加入すると、やり取りを再開できます。',
+    cta: false,
+    placeholder: 'メッセージを送信できません'
+  },
+  sender_no_plan: {
+    action: true,
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
+    text: 'メッセージを送るには、<b>スタンダード以上のプラン</b>が必要です。',
+    cta: true,
+    placeholder: 'メッセージを送信できません'
+  },
+  /* ブロックなどはここに丸める。
+     「ブロックされました」と出すと相手にブロックが伝わり、
+     ブロックを通知しないという設計が崩れる。 */
+  unavailable: {
+    action: false,
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/></svg>',
+    text: 'このトークではメッセージを送信できません。',
+    cta: false,
+    placeholder: 'メッセージを送信できません'
+  }
+};
+
+function setSendState(state, el){
+  if(el){
+    document.querySelectorAll('.state-opt').forEach(x=>x.classList.remove('active'));
+    el.classList.add('active');
+  }
+  const cfg    = SEND_STATES[state];
+  const notice = document.getElementById('sendNotice');
+  const bar    = document.getElementById('inputBar');
+  const input  = document.getElementById('chatInput');
+  const cta    = document.getElementById('snCta');
+
+  if(!cfg){
+    notice.classList.remove('show','action');
+    bar.classList.remove('disabled');
+    input.placeholder = 'メッセージを入力';
+    input.disabled = false;
+    return;
+  }
+  document.getElementById('snIc').innerHTML  = cfg.icon;
+  document.getElementById('snText').innerHTML = cfg.text;
+  notice.classList.add('show');
+  notice.classList.toggle('action', cfg.action);
+  /* 【重要】相手が無料のときはプラン導線を出さない。
+     自分が課金しても状況は変わらないので、売りつけになってしまう。 */
+  cta.classList.toggle('show', cfg.cta);
+  bar.classList.add('disabled');
+  input.placeholder = cfg.placeholder;
+  input.value = '';
+  input.disabled = true;
+}
+
+</script>
+<a href="index.html" id="proto-menu-fab" title="プロトタイプのメニューに戻る">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+メニュー
+</a>
+</body>
+</html>

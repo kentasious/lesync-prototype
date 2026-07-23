@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>LESYNC - マイページ ラフ</title>
+<style>
+:root {
+  --g-hiphop:#FF6B35; --g-house:#74B9FF; --g-breaking:#FF4D6D;
+  --g-popping:#00B894; --g-locking:#FDCB6E; --g-waacking:#A29BFE;
+  --g-jazz:#FD79A8; --g-krump:#6C5CE7; --g-freestyle:#B2BEC3; --ig-blue:#0095F6;
+  --radius:16px; --radius-sm:10px; --ease:cubic-bezier(0.4,0,0.2,1); --maxw:430px;
+}
+:root, [data-theme="dark"] {
+  --bg:#0B0B0F; --surface:#16161C; --surface-2:#1E1E26;
+  --border:rgba(255,255,255,0.08); --border-strong:rgba(255,255,255,0.14);
+  --text:#F2F2F5; --text-2:#9A9AA5; --text-3:#63636E;
+}
+[data-theme="light"] {
+  --bg:#FAFAFB; --surface:#FFFFFF; --surface-2:#F3F3F5;
+  --border:rgba(0,0,0,0.08); --border-strong:rgba(0,0,0,0.14);
+  --text:#16161C; --text-2:#6A6A75; --text-3:#A0A0AB;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-feature-settings:"kern" 1;text-rendering:optimizeLegibility;
+  background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-size:17px;line-height:1.29;letter-spacing:-0.022em;
+  transition:background 0.4s var(--ease),color 0.4s var(--ease);min-height:100vh;
+}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer}
+.phone{max-width:var(--maxw);margin:0 auto;min-height:100vh;background:var(--bg);transition:background 0.4s var(--ease);padding-bottom:90px}
+
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;
+  padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));
+  background:color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);
+}
+.home-btn{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--border);color:var(--text-2);transition:all 0.2s var(--ease);flex-shrink:0}
+.home-btn:active{transform:scale(0.92)}
+.home-btn svg{width:18px;height:18px}
+.topbar-title{font-size:20px;font-weight:700;letter-spacing:-0.017em}
+.topbar-spacer{flex:1}
+.theme-toggle{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px;position:relative}
+.theme-toggle button{width:30px;height:26px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-3);z-index:1;transition:color 0.3s var(--ease)}
+.theme-toggle button.active{color:var(--text)}
+.theme-slider{position:absolute;top:3px;left:3px;width:30px;height:26px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border-strong);transition:transform 0.3s var(--ease)}
+.theme-toggle[data-active="light"] .theme-slider{transform:translateX(30px)}
+
+/* デモ用ロールスイッチ（実際は入った役割で自動決定） */
+.demo-switch{display:flex;gap:0;background:var(--surface-2);border-radius:11px;padding:3px;margin:12px 16px 0}
+.demo-opt{flex:1;text-align:center;padding:8px;border-radius:8px;font-size:12px;font-weight:700;color:var(--text-3);letter-spacing:-0.01em;transition:all 0.2s var(--ease)}
+.demo-opt.active{background:var(--bg);color:var(--text)}
+.demo-note{font-size:10.5px;color:var(--text-3);text-align:center;padding:6px 16px 0;letter-spacing:-0.006em}
+
+.content{padding:18px 16px}
+
+/* プロフィールヘッダ */
+.profile-head{display:flex;align-items:center;gap:15px;margin-bottom:8px}
+.ph-avatar{width:72px;height:72px;border-radius:20px;background:var(--surface-2);background-size:cover;background-position:center;flex-shrink:0}
+.ph-info{flex:1;min-width:0}
+.ph-name{font-size:22px;font-weight:700;letter-spacing:-0.018em;line-height:1.1}
+.ph-handle{font-size:13.5px;color:var(--text-3);margin-top:3px;letter-spacing:-0.006em}
+.ph-role-badge{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:-0.005em}
+.rb-student{background:color-mix(in srgb,var(--g-house) 15%,transparent);color:var(--g-house)}
+.rb-teacher{background:color-mix(in srgb,var(--g-locking) 18%,transparent);color:var(--g-locking)}
+
+.edit-profile-btn{width:100%;padding:12px;margin-top:14px;border-radius:12px;background:var(--surface-2);color:var(--text);font-size:14px;font-weight:600;letter-spacing:-0.01em;transition:all 0.2s var(--ease)}
+.edit-profile-btn:active{transform:scale(0.98)}
+
+/* サマリー統計（役割別） */
+.stat-row{display:flex;gap:10px;margin-top:16px}
+.stat-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center}
+.stat-num{font-size:22px;font-weight:700;letter-spacing:-0.02em}
+.stat-label{font-size:11px;color:var(--text-3);margin-top:3px;letter-spacing:-0.006em}
+
+/* メニューグループ */
+.menu-group{margin-top:24px}
+.menu-group-label{font-size:12px;font-weight:700;color:var(--text-3);letter-spacing:0.03em;margin-bottom:10px;padding-left:4px}
+.menu-list{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.menu-item{display:flex;align-items:center;gap:13px;padding:15px 16px;transition:background 0.15s var(--ease);width:100%;text-align:left}
+.menu-item+.menu-item{border-top:1px solid var(--border)}
+.menu-item:active{background:var(--surface-2)}
+.mi-icon{width:32px;height:32px;border-radius:9px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--text-2);flex-shrink:0}
+.mi-icon svg{width:17px;height:17px}
+.mi-label{flex:1;font-size:15px;letter-spacing:-0.011em}
+.mi-value{font-size:13px;color:var(--text-3);letter-spacing:-0.008em}
+.mi-chevron{color:var(--text-3);flex-shrink:0}
+.mi-chevron svg{width:17px;height:17px}
+/* プラン表示（設定内・控えめ） */
+.mi-plan-badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:-0.005em}
+.plan-free{background:var(--surface-2);color:var(--text-3)}
+.plan-standard{background:color-mix(in srgb,var(--ig-blue) 15%,transparent);color:var(--ig-blue)}
+.plan-premium{background:color-mix(in srgb,var(--g-locking) 18%,transparent);color:var(--g-locking)}
+
+.menu-item.danger .mi-label{color:var(--g-breaking)}
+.menu-item.danger .mi-icon{color:var(--g-breaking)}
+
+.role-only{display:none}
+.role-only.show{display:block}
+.stat-row.role-only.show{display:flex}
+
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--maxw);z-index:60;
+  display:flex;padding:8px 16px calc(8px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--bg) 90%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);
+}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--text-3)}
+.tab svg{width:22px;height:22px}
+.tab span{font-size:10px;font-weight:600}
+.tab.active{color:var(--text)}
+
+/* ===== プロトタイプ用：メニューに戻る（本番では削除）===== */
+#proto-menu-fab{
+  position:fixed;right:16px;bottom:16px;z-index:9999;
+  display:flex;align-items:center;gap:7px;
+  padding:11px 15px;border-radius:24px;
+  background:rgba(20,20,26,0.82);color:#fff;
+  border:1px solid rgba(255,255,255,0.18);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:-0.01em;
+  text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.35);
+  transition:transform 0.15s ease,opacity 0.15s ease;cursor:pointer;
+}
+#proto-menu-fab:active{transform:scale(0.94)}
+#proto-menu-fab svg{width:15px;height:15px}
+@media print{#proto-menu-fab{display:none}}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="topbar">
+    <button class="home-btn" onclick="location.href='lesync-design-home.html'" title="ホームに戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/></svg></button>
+    <div class="topbar-title">マイページ</div>
+    <div class="topbar-spacer"></div>
+    <div class="theme-toggle" id="themeToggle" data-active="dark">
+      <div class="theme-slider"></div>
+      <button class="active" onclick="setTheme('dark')">🌙</button>
+      <button onclick="setTheme('light')">☀️</button>
+    </div>
+  </div>
+
+  <!-- デモ用の役割切替（実際は入った役割で自動表示） -->
+  <div class="demo-switch">
+    <div class="demo-opt active" onclick="setRole('student',this)">生徒モードの表示</div>
+    <div class="demo-opt" onclick="setRole('teacher',this)">先生モードの表示</div>
+  </div>
+  <div class="demo-note">※実際はホームで選んだ役割のマイページが表示されます（これは確認用の切替）</div>
+
+  <div class="content">
+
+    <!-- プロフィールヘッダ -->
+    <div class="profile-head">
+      <div class="ph-avatar" id="mypageAvatar" style="background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQCAIAAAAP3aGbAAAOgklEQVR4nO3d6ZJdVRUH8NtUk+7mDSxLBEIYtBI+aFnlxKxg+QRAGJy+WuWLSGk5TwkyPYFVWOUsEKUM0EmhJYKSAK8g6U5S8UNDm6SH3L73nL33Wvv3q/7EEFbvvdf/rHP7HHrhwt+PTgAiWLxw4ULtGgCmclXtAgCmJbCAMAQWEIbAAsIQWEAYAgsIQ2ABYQgsIAyBBYSxOJl40h2IwYQFhLFowAKiMGEBYQgsIAyBBYQhsIAwBBYQhsACwhBYQBgCCwjDqzlAGCYsIAyBBYQhsIAwvPwMhGHCAsIQWEAYAgsIQ2ABYQgsIAxPugNhmLCAMAQWEIbAAsIQWEAYAgsIQ2ABYXj5GQjDhAWEsWjAAqIwYQFheDUHCMOEBYQhsIAwBBYQhsACwhBYQBgCCwhDYAFhCCwgDC8/A2F40h0Iwy0hEIbAAsJYrF0AUR184Kfz/Osnn/3GUJXQj4Xzqz+pXQNNmzOY9kqQsQuBxSUKx9M0RBibBBYthtROhFfnBFanAoXUToRXhwRWXxLk1FaSqx8Cqwspc2oryZWewEquk6i6mNhKbOH86o9r18DwDj7ws9ol1Hfy2a/XLoGBLZx/VWClcvBBUXWJk8+IrTwEVh6iahdiKweBlYGompLYik5gxSaqZiC24hJYUYmqOYmtiARWPKJqQGIrFoEViagaidiKwv/ALwxpNR5rG4UJKwDtVIxRq3EL51/9Ue0a2M3BB39eu4S+nHzma7VLYEduCZsmrcqz5i0zYTVK21Rn1GqQCatF0qoFdqFBC+dfMWG15eBD+qQhJ582ZzXEhNUWadUaO9IUE1YrNEbjjFotWDgnsBpwSFpFcEJm1eaWsD5pFYWdqk5gVaYHYrFfdQmsmpz+iOxaRQvnXvlh7Ro6deihX9QugdmdePqrtUvokQmrDmkVnR2sQmBV4KznYB/LE1hAGAKrNJflTOxmYQKrKOc7H3ta0sK5l/2UsJBDh53stE485YeGJZiwCpFWudnfMgQWEIbAKsHltwd2uYCFcy//oHYNyR06fKR2CZRz4qmv1C4hMxMWEIbAGpfxqjd2fFQCa0TObp/s+3gEFhCGwBqLy2zP7P5IBBYQhsAahQsszsAYBBYQxsK54x4cHdihhzu6tL723ON7/Vc+fv+3xqikTSee9BzpkBZrF0AkM8TTNH9IVxHGPBbOHf9+7RpSOfTw0dolDGyQkJpevvA68eRjtUvIw4TF9grn1Nb/br7kYn4Ci0vUyqmtJBdbuSUcUuj7wXaialuhY8td4VBMWL1rPKc2GbiYCKyeRYmqy2yULbb65MHRwcS6HwyaVpti1R/rbLTMhNWdWK2+C6NWhwRWR9JE1cXEVlfcEvYiZVptyv3dsWnh3PHv1a4hg0MPP1G7hB111cwtj1onnny0dgnhXTW5MPE1wFerukqrSePfb/VTGv/LLWFmTXfvaPr8rjvhQ/ecOm9an8RnZcJKqPO02mQd8lk4+zcfus/rtkca+sRdl16mqTlr9ZeP1i4hNhNWKtJqK2uSicDKQ2fuxMqkIbCS0JO7sz45CKwMdOM0rFICAis8fTg9axXdVfWfXc3wVY0O3KvaK1b9rMb+MmEFVrv3orJucQmsqHTdPKxeUItVb2igM9ptPiaskAwI87OGEQmseHTaUKxkOAIrGD02LOsZi8ACwhBYkRgHxmBVAxFYA1h94pEC/xV9NZ4ya1vmnOS26AetUIpem5cJKwbj1discAgCCwhDYAXg4l+GdW6fwBrG6hMPj/Qn66KSxlvt8U5IV7xLCEVotCGYsJpmvCrPmrdMYAFhCKzBrB71IQXbczaGIrDa5d6kFivfLIEFhLFw9qXv1K4hldsee2qQP8dFvrqhfsf96tHDg/w5TExYQCACCwhDYA1skPnf/WALBtkF94PDElhAGAJreC6qbHASBiewmuN+sB32ojVXDfqL7329/7V6xKW1d6tHDlc/h/m+TFhAGAJrLIasntn9kfglFG3xoUlrXnvu8ZkeeddWozBhjWj1yEO1S6AC+z4egTUuZ7c3dnxUiyZXGJCGGpUJa3SvuuR2w16PTWCV4Bz3wC4XILAa4keEbbIv7RBYhbj85mZ/yxBY5bhQZ2VnixFYhVz9oU9OnOyMNvZ0Y38Zm9/8XNqsT04P6RNf/ubWv3j8V98tX8n02qz5kiuQVhqfV3P6sm3bX/y3qkfAVnFq1kqjc0tYQa0bw106f0//TEkt1+wGvzyBVUf5sz59V7eTWS3XLK2qEFjVlDzxe+3nFjKr5ZqlVS0Cq6Yy5362Tq6bWS3XLK0qEliVOf2x2K+6BFZ9o/bAPENHrSGr2ZqlVXUCqwk6oX32qAUCqxX6oWV2pxECCwjDk+4wFK00OhMWEIaXn2EgWml8Jqzk5nkxuNZLxRFrpgyBBYQhsPKbbeioO6pErJkCBFYX9trJLXR+xJoZm8Aq5Oy7L9UtYPp+bqfzA9VcfX87IbA6Mk1XV+/8y0SsmfEsrB/7du0aenH1hz9Vu4T3tfn/R99d4zWbsMoQWOW0E1gMTmCV4dUcGIQ+KsFnWEAYAgsIQ2CVc/bdv9YugVHY2WK8/Axz00SlmLCAMAQWEIbAAsIQWEWdfcens9nY05IEFhCGwALCWLzgR7IwBx1UkgmrtPV3/lK7BAZjNwsTWEAYAgsIQ2ABYQisCnzwkYN9LM/LzzArvVOcCQsIQ2DVsf62u4nY7GAVAgsIwy+hqGb97WP7PvLp2lUwi/W3j9UuoVMmLCAMgQWEIbBqcmcRkV2rSGABYQisylyuY7FfdQksIAyBVZ+LdhR2qjqBBYTh5ecmrJ8+tu9aD5E2bf208ao+ExYQhldzWrF++sV9136mdhVsb/30i7VLYDIxYQGBCKyGuIy3yb60Q2C1RW+0xo40RWABYQis5rikt8NetEZgAWEIrBa5sLfALjRIYDVKt9Rl/dsksNqlZ2qx8s3ypDtspSka5eXnpq2femHfRz9bu4q+rJ96oXYJ7MgtYev0T0lWu3ECKwBdVIZ1bp/AAsIQWDG4+I/NCocgsMLQUeOxtlEIrEj01RisaiACKxjdNSzrGcuix7DCWTv1wpKHs4awJq2iMWGFpNPmZw0j8mpOVGunnl/66OdqVxHV2qnna5fALExYgem62Vi3uARWbHpvr6xYaF5+Dm/treeXrnNvOJW1t6RVbIu1C2AAG30otnYhqnJwS5iHntyJlUlDYKWiM7eyJpm4JczG7eEmUZWPCSsnvWoFUhJYafXcsT1/77l50j2ztbf+PJlMlq77fO1Cytn4lsnKhJVcV2k16e/77Y0P3XPquW83v3fTVj4CK5ueo+oyG0shtjIRWEnIqZ0YuDIRWOGJqikZuBLw8nNgS9eLqj17P7b+I7ZCMmHFI6fmt7mGkisWgRWJqBrcxpKKrSgEVgyialRiKwoPjgYgrcqwzu3zak7Tlq6/vXYJfflg1PpT7ULYnlvCRomqijYWX2w1SGA1R1Q1Qmw1yGdYbZFWrbEjTTFhtUJjNMuo1Q6BVZ+oCkFstcAtYWXSKhb7VZd3CWtausHpj2fp+tvX/m3OqsMtYR2iKrSN7RNb5bklrEBa5WAfy/Oke1FLN9xRuwSG9MGo9cfahfTChFWOtMrKzhYjsApxpnOzv2UIrBKc5h7Y5QL8lHBcDnFXNrbbR1rjMWGNSFr1yb6PR2CNxantmd0fyaKHGsaw7Lx2b+mGO864NxyaCWt40ooNTsLgBNbAnFEu5jwMy8vPQ1re73RyueUb7jjzpnvDYXg1ZzDL+++sXQKNWt5/x5k3/1C7igw8hzUAUcUVbRwSsTUnn2HNS1oxPadlTgJrLs4fe+XMzENgAWEIrNm5VDIbJ2dmAmtGzhzzcH5mI7Bm4bQxP6doBgJrz5wzhuIs7ZXA2hsnjGE5UXviSfc9WN5/V+0SSGh5/51n3vx97SpiMGFNS1oxHqdrSl5+nsryjc4T41ref9eZN8xZV2DCAsIQWFdmvKIMJ+2KBNYVOEOU5LztTmDtxumhPKduFwJrR84NtTh7OxFYQBgCa3sucdTlBG5LYG3DWaEFzuFWXs253PKNd9cuAd63fONdZ974Xe0qGmLCAsIQWJcwXtEaZ/JiAuv/nAza5GRu8vIzRKBPJ5OJCWvT8gEXMdrlfG4QWJOJ00AETulEYAGBCCwXLsJwVgUWEEbvT7ovH7indgmwB8sH7j7zr9/WrqKaricsaUVEPZ/brgMLiKXfwOr5MkV03Z7efgMLCGexz4/cV3q9QJHG8oF73uvv03cTFhBGjy8/r9xkvCKDlQP3vPd6X0OWCQsIo7vAMl6RSW/nubvAAuLq69WclZvurV0CDGzlpnvee/03tasoxIQFhNFRYBmvyKqfs91RYAHR9RJY/VyC6FMnJ7yXwAIS6CKwOrn40LkeznkXgQXkILCAMPK//Lxyc/45GTas3HTve//M/BBpX0+6Qwcyd3TyW8KVm79QuwQoKveZTx5YQCYCCwgjc2Dlno1hJ4lPfubAApIRWEAYaQMr8VQMV5T1/KcNLCAfgQWEkTOwss7DML2UXeDVHEgsW3fnf/kZ+pWuuxPeEq7c8sXaJUAT8vVCwsACshJYQBjZAivfDAzzSNYR2QILSExgAWEILCCMVIGV7HYdBpGpLzzpDj1I0uapJiwgN4EFhLGYZFIEdpamzfO8/HzNrffVLgEadc0t9/33H7+uXcUA3BICYQgsIAyBBYQhsIAwkgSWT9xhdzl6JElgAT3wag70I3yzm7CAMAQWEIbAAsLIEFjX3Hp/7RIggASdkiGwgE7kefkZuLLg/W7CAsIQWEAYAgsIw5Pu0JXY/W7CAsIQWEAY4QPrmo99qXYJEEb0fgkfWEA/BBYQhsACwhBYQBgCCwjDy8/Qmcgtb8ICwvBqDvQmcMubsIAwBBYQhsACwhBYQBgCCwhDYAFhCCwgDIEFhCGwgDD+BwEfe1oIxu/GAAAAAElFTkSuQmCC)"></div>
+      <div class="ph-info">
+        <div class="ph-name">YUKI</div>
+        <div class="ph-handle">@yuki_dance</div>
+        <span class="ph-role-badge rb-student" id="roleBadge">生徒として利用中</span>
+      </div>
+    </div>
+
+    <!-- 生徒：プロフィール編集は簡易。先生：自分の色編集 -->
+    <button class="edit-profile-btn" id="editBtn">プロフィールを編集</button>
+
+    <!-- 統計（役割別） -->
+    <div class="stat-row role-only show" id="studentStats">
+      <div class="stat-card"><div class="stat-num">12</div><div class="stat-label">今月の予約</div></div>
+      <div class="stat-card"><div class="stat-num">38</div><div class="stat-label">受講回数</div></div>
+    </div>
+    <div class="stat-row role-only" id="teacherStats">
+      <div class="stat-card"><div class="stat-num">8</div><div class="stat-label">今月の開催</div></div>
+      <div class="stat-card"><div class="stat-num">124</div><div class="stat-label">フォロワー</div></div>
+      <div class="stat-card"><div class="stat-num">47</div><div class="stat-label">今月の予約</div></div>
+    </div>
+
+    <!-- 生徒メニュー -->
+    <div class="role-only show" id="studentMenu">
+      <div class="menu-group">
+        <div class="menu-group-label">アクティビティ</div>
+        <div class="menu-list">
+          <button class="menu-item" onclick="location.href='lesync-design-lists.html'">
+            <div class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
+            <span class="mi-label">予約履歴</span>
+            <span class="mi-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+          </button>
+          <button class="menu-item" onclick="location.href='lesync-design-lists.html'">
+            <div class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/><circle cx="12" cy="8" r="4"/></svg></div>
+            <span class="mi-label">フォロー中の先生</span>
+            <span class="mi-value">5人</span>
+            <span class="mi-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 先生メニュー -->
+    <div class="role-only" id="teacherMenu">
+      <div class="menu-group">
+        <div class="menu-group-label">レッスン運営</div>
+        <div class="menu-list">
+          <button class="menu-item" onclick="location.href='lesync-design-booking-teacher.html'">
+            <div class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></div>
+            <span class="mi-label">レッスン管理</span>
+            <span class="mi-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+          </button>
+          <button class="menu-item">
+            <div class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M14.3 8a2.5 2.5 0 00-2.3-1.5c-1.4 0-2.5 1-2.5 2.2 0 2.8 5 1.8 5 4.6 0 1.2-1.1 2.2-2.5 2.2A2.5 2.5 0 019.7 16M12 5v1.5M12 15.5V17"/></svg></div>
+            <span class="mi-label">売上・予約者データ</span>
+            <span class="mi-value">CSV</span>
+            <span class="mi-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 設定（共通） -->
+    <div class="menu-group">
+      <div class="menu-group-label">設定</div>
+      <div class="menu-list">
+        <!-- プラン（控えめに設定内） -->
+        <button class="menu-item" onclick="location.href='lesync-design-plan.html'">
+          <div class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8z"/></svg></div>
+          <span class="mi-label">プラン</span>
+          <span class="mi-plan-badge plan-free">無料プラン</span>
+          <span class="mi-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+        </button>
+        <button class="menu-item" onclick="location.href='lesync-design-settings.html'">
+          <div class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20 15 15 0 010-20"/></svg></div>
+          <span class="mi-label">言語</span>
+          <span class="mi-value">日本語</span>
+          <span class="mi-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+        </button>
+        <button class="menu-item" onclick="location.href='lesync-design-settings.html'">
+          <div class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg></div>
+          <span class="mi-label">通知</span>
+          <span class="mi-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- その他（共通） -->
+    <div class="menu-group">
+      <div class="menu-group-label">その他</div>
+      <div class="menu-list">
+        <button class="menu-item" onclick="location.href='lesync-design-settings.html'">
+          <div class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+          <span class="mi-label">プライバシー・セキュリティ</span>
+          <span class="mi-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+        </button>
+        <button class="menu-item">
+          <div class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12" y2="17"/></svg></div>
+          <span class="mi-label">ヘルプ・お問い合わせ</span>
+          <span class="mi-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+        </button>
+        <button class="menu-item">
+          <div class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h5a2 2 0 012 2v14a2 2 0 01-2 2h-5M9 12h11M9 12l4-4M9 12l4 4"/></svg></div>
+          <span class="mi-label">ログアウト</span>
+          <span class="mi-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tabbar">
+    <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><span>さがす</span></button>
+    <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg><span>予約</span></button>
+    <button class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg><span>メッセージ</span></button>
+    <button class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg><span>マイページ</span></button>
+  </div>
+
+</div>
+
+<script>
+function setTheme(mode){
+  document.documentElement.setAttribute('data-theme',mode);
+  const tg=document.getElementById('themeToggle');
+  tg.setAttribute('data-active',mode);
+  tg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  tg.querySelector(mode==='dark'?'button:nth-of-type(1)':'button:nth-of-type(2)').classList.add('active');
+}
+setTheme('dark');
+
+function setRole(role,el){
+  document.querySelectorAll('.demo-opt').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  const isStudent = role==='student';
+  // バッジ
+  const badge=document.getElementById('roleBadge');
+  badge.textContent = isStudent ? '生徒として利用中' : '先生として利用中';
+  badge.className = 'ph-role-badge ' + (isStudent?'rb-student':'rb-teacher');
+  // 編集ボタン文言
+  document.getElementById('editBtn').textContent = isStudent ? 'プロフィールを編集' : '先生プロフィールを編集（テーマ・画像・SNS）';
+  // 統計・メニューの出し分け
+  document.getElementById('studentStats').classList.toggle('show',isStudent);
+  document.getElementById('teacherStats').classList.toggle('show',!isStudent);
+  document.getElementById('studentMenu').classList.toggle('show',isStudent);
+  document.getElementById('teacherMenu').classList.toggle('show',!isStudent);
+}
+</script>
+<a href="index.html" id="proto-menu-fab" title="プロトタイプのメニューに戻る">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+メニュー
+</a>
+</body>
+</html>

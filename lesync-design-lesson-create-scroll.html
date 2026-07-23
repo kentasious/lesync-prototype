@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>LESYNC - レッスン作成（1画面版）</title>
+<style>
+:root {
+  --g-hiphop:#FF6B35; --g-house:#74B9FF; --g-breaking:#FF4D6D;
+  --g-popping:#00B894; --g-locking:#FDCB6E; --g-waacking:#A29BFE;
+  --g-jazz:#FD79A8; --g-krump:#6C5CE7; --g-freestyle:#B2BEC3; --ig-blue:#0095F6;
+  --radius:16px; --radius-sm:10px; --ease:cubic-bezier(0.4,0,0.2,1); --maxw:430px;
+}
+:root, [data-theme="dark"] {
+  --bg:#0B0B0F; --surface:#16161C; --surface-2:#1E1E26;
+  --border:rgba(255,255,255,0.08); --border-strong:rgba(255,255,255,0.14);
+  --text:#F2F2F5; --text-2:#9A9AA5; --text-3:#63636E; --field:#12121A;
+}
+[data-theme="light"] {
+  --bg:#FAFAFB; --surface:#FFFFFF; --surface-2:#F3F3F5;
+  --border:rgba(0,0,0,0.08); --border-strong:rgba(0,0,0,0.14);
+  --text:#16161C; --text-2:#6A6A75; --text-3:#A0A0AB; --field:#FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-feature-settings:"kern" 1;text-rendering:optimizeLegibility;
+  background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-size:17px;line-height:1.29;letter-spacing:-0.022em;
+  transition:background 0.4s var(--ease),color 0.4s var(--ease);min-height:100vh;
+}
+button,input,textarea,select{font-family:inherit;border:none;background:none;color:inherit;outline:none}
+button{cursor:pointer}
+.phone{max-width:var(--maxw);margin:0 auto;min-height:100vh;background:var(--bg);transition:background 0.4s var(--ease);padding-bottom:100px}
+
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;
+  padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));
+  background:color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);
+}
+.topbar-title{font-size:17px;font-weight:700;letter-spacing:-0.014em}
+.topbar-cancel{font-size:15px;color:var(--text-2);letter-spacing:-0.01em}
+.topbar-spacer{flex:1}
+.theme-toggle{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px;position:relative}
+.theme-toggle button{width:30px;height:26px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-3);z-index:1;transition:color 0.3s var(--ease)}
+.theme-toggle button.active{color:var(--text)}
+.theme-slider{position:absolute;top:3px;left:3px;width:30px;height:26px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border-strong);transition:transform 0.3s var(--ease)}
+.theme-toggle[data-active="light"] .theme-slider{transform:translateX(30px)}
+
+.content{padding:16px}
+
+/* 複製バナー */
+.dup-banner{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:20px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--ig-blue) 12%,var(--surface)),var(--surface));
+  border:1px solid color-mix(in srgb,var(--ig-blue) 25%,transparent);border-radius:var(--radius);
+  transition:transform 0.15s var(--ease);
+}
+.dup-banner:active{transform:scale(0.99)}
+.dup-ic{width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--ig-blue) 16%,transparent);display:flex;align-items:center;justify-content:center;color:var(--ig-blue);flex-shrink:0}
+.dup-ic svg{width:20px;height:20px}
+.dup-main{flex:1}
+.dup-title{font-size:14px;font-weight:700;letter-spacing:-0.01em}
+.dup-sub{font-size:12px;color:var(--text-2);margin-top:2px;letter-spacing:-0.006em}
+.dup-arrow{color:var(--text-3)}
+.dup-arrow svg{width:18px;height:18px}
+
+/* フィールド */
+.field{margin-bottom:20px}
+.field-label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:8px;letter-spacing:-0.008em}
+.req{font-size:10px;font-weight:700;color:var(--g-breaking);background:color-mix(in srgb,var(--g-breaking) 14%,transparent);padding:2px 6px;border-radius:5px}
+.opt{font-size:10px;font-weight:600;color:var(--text-3);background:var(--surface-2);padding:2px 6px;border-radius:5px}
+.input,.textarea,.select-box{
+  width:100%;background:var(--field);border:1px solid var(--border);border-radius:12px;
+  padding:14px;font-size:16px;color:var(--text);letter-spacing:-0.014em;transition:border-color 0.2s var(--ease);
+}
+.input:focus,.textarea:focus{border-color:var(--border-strong)}
+.input::placeholder,.textarea::placeholder{color:var(--text-3)}
+.textarea{resize:none;min-height:90px;line-height:1.5}
+.hint-text{font-size:11.5px;color:var(--text-3);margin-top:6px;letter-spacing:-0.006em;line-height:1.5}
+
+/* ジャンル選択（主：単一・色付き） */
+.genre-grid{display:flex;flex-wrap:wrap;gap:8px}
+.genre-opt{
+  font-size:13px;font-weight:600;padding:9px 14px;border-radius:20px;letter-spacing:-0.01em;
+  background:var(--field);border:1px solid var(--border);color:var(--text-2);transition:all 0.15s var(--ease);
+}
+.genre-opt:active{transform:scale(0.95)}
+.genre-opt.selected{
+  background:color-mix(in srgb,var(--gc) 18%,transparent);color:var(--gc);
+  border-color:color-mix(in srgb,var(--gc) 45%,transparent);font-weight:700;
+}
+/* サブジャンル（複数・無彩色） */
+.subgenre-opt.selected{
+  background:var(--surface-2);color:var(--text);border-color:var(--border-strong);font-weight:700;
+}
+
+/* レベル・予約方式のセグメント */
+.segment{display:flex;gap:6px;background:var(--field);border:1px solid var(--border);border-radius:12px;padding:5px}
+.seg-opt{
+  flex:1;text-align:center;padding:10px;border-radius:8px;font-size:14px;font-weight:600;
+  color:var(--text-2);letter-spacing:-0.01em;transition:all 0.2s var(--ease);
+}
+.seg-opt.active{background:var(--surface-2);color:var(--text);font-weight:700}
+
+/* 予約方式の説明 */
+.mode-desc{
+  margin-top:10px;padding:12px 14px;border-radius:10px;font-size:12.5px;line-height:1.55;
+  background:color-mix(in srgb,var(--g-house) 8%,transparent);color:var(--text-2);letter-spacing:-0.008em;
+}
+.mode-desc b{color:var(--text)}
+
+/* 公開範囲：フォロワーに何人届くか */
+.reach{
+  display:none;align-items:center;gap:10px;margin-top:10px;padding:13px 14px;border-radius:10px;
+  background:color-mix(in srgb,var(--g-popping) 10%,transparent);
+}
+.reach.show{display:flex}
+.reach svg{width:17px;height:17px;color:var(--g-popping);flex-shrink:0}
+.reach-text{font-size:13px;color:var(--text-2);letter-spacing:-0.008em;line-height:1.5}
+.reach-text b{color:var(--text);font-weight:700}
+/* フォロワー0人：誰にも届かない状態の警告 */
+.reach.warn{background:color-mix(in srgb,var(--g-locking) 13%,transparent)}
+.reach.warn svg{color:var(--g-locking)}
+.reach.warn .reach-text b{color:var(--g-locking)}
+.reach-demo{
+  display:none;font-size:11px;color:var(--text-3);letter-spacing:-0.006em;
+  margin-top:8px;text-decoration:underline;
+}
+.reach-demo.show{display:block}
+
+/* 2カラム（料金・定員） */
+.row-2{display:flex;gap:12px}
+.row-2 .field{flex:1;margin-bottom:0}
+.input-prefix{position:relative}
+.input-prefix .input{padding-left:32px}
+.prefix-mark{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-3);font-size:16px;pointer-events:none}
+
+/* 日時 */
+.datetime-card{background:var(--field);border:1px solid var(--border);border-radius:12px;padding:4px 14px}
+.dt-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;font-size:15px}
+.dt-row+.dt-row{border-top:1px solid var(--border)}
+.dt-label{color:var(--text-2);letter-spacing:-0.01em;font-size:14px}
+.dt-value{font-weight:600;letter-spacing:-0.01em}
+
+/* 保存バー */
+.save-bar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--maxw);z-index:60;
+  padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,var(--bg) 65%,transparent);display:flex;gap:10px;
+}
+.save-draft{flex:0 0 30%;padding:15px;border-radius:14px;background:var(--surface-2);color:var(--text-2);font-size:15px;font-weight:700;letter-spacing:-0.012em;transition:all 0.2s var(--ease)}
+.save-publish{flex:1;padding:15px;border-radius:14px;background:var(--text);color:var(--bg);font-size:16px;font-weight:700;letter-spacing:-0.012em;transition:all 0.2s var(--ease)}
+.save-draft:active,.save-publish:active{transform:scale(0.98)}
+
+/* デモ切替（新規作成／編集） */
+.demo-bar{padding:10px 16px 0}
+.demo-switch{display:flex;gap:0;background:var(--surface-2);border-radius:11px;padding:3px}
+.demo-opt{flex:1;text-align:center;padding:8px;border-radius:8px;font-size:12px;font-weight:700;color:var(--text-3);letter-spacing:-0.01em;transition:all 0.2s var(--ease)}
+.demo-opt.active{background:var(--bg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.18)}
+
+/* 編集モード：日時変更の注意 */
+.change-warn{
+  display:none;gap:9px;align-items:flex-start;margin-top:10px;padding:11px 13px;border-radius:10px;
+  background:color-mix(in srgb,var(--g-locking) 10%,transparent);
+  font-size:12px;line-height:1.5;color:var(--text-2);letter-spacing:-0.008em;
+}
+.change-warn.show{display:flex}
+.change-warn svg{width:15px;height:15px;color:var(--g-locking);flex-shrink:0;margin-top:1px}
+.change-warn b{color:var(--text);font-weight:600}
+
+/* 危険な操作（中止） */
+.danger-zone{display:none;margin-top:34px;padding-top:22px;border-top:1px solid var(--border)}
+.danger-zone.show{display:block}
+.danger-label{font-size:12px;font-weight:700;color:var(--text-3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px}
+.danger-btn{
+  width:100%;padding:15px;border-radius:13px;background:transparent;
+  border:1px solid color-mix(in srgb,var(--g-breaking) 35%,transparent);
+  color:var(--g-breaking);font-size:15px;font-weight:700;letter-spacing:-0.012em;transition:all 0.2s var(--ease);
+}
+.danger-btn:active{transform:scale(0.98);background:color-mix(in srgb,var(--g-breaking) 8%,transparent)}
+.danger-hint{font-size:11.5px;color:var(--text-3);margin-top:9px;line-height:1.55;letter-spacing:-0.006em}
+
+/* 中止確認シート */
+.c-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.55);opacity:0;pointer-events:none;transition:opacity 0.3s var(--ease);backdrop-filter:blur(2px)}
+.c-overlay.show{opacity:1;pointer-events:auto}
+.c-sheet{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);
+  width:100%;max-width:var(--maxw);z-index:101;
+  background:var(--bg);border-radius:24px 24px 0 0;border-top:1px solid var(--border-strong);
+  padding:8px 20px calc(20px + env(safe-area-inset-bottom));
+  transition:transform 0.35s var(--ease);max-height:92vh;overflow-y:auto;
+}
+.c-sheet.show{transform:translateX(-50%) translateY(0)}
+.c-handle{width:40px;height:5px;border-radius:3px;background:var(--border-strong);margin:8px auto 20px}
+.c-icon{width:56px;height:56px;border-radius:50%;background:color-mix(in srgb,var(--g-breaking) 14%,transparent);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.c-icon svg{width:28px;height:28px;color:var(--g-breaking)}
+.c-title{font-size:20px;font-weight:700;letter-spacing:-0.017em;text-align:center;margin-bottom:8px}
+.c-sub{font-size:13.5px;color:var(--text-2);text-align:center;line-height:1.6;letter-spacing:-0.008em;margin-bottom:20px}
+/* 影響を受ける生徒 */
+.c-impact{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:16px}
+.c-impact-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.c-impact-num{font-size:15px;font-weight:700;letter-spacing:-0.012em}
+.c-impact-num b{color:var(--g-breaking)}
+.c-faces{display:flex;align-items:center;gap:-8px}
+.c-face{width:32px;height:32px;border-radius:10px;background-size:cover;background-position:center;border:2px solid var(--surface);margin-right:-8px}
+.c-impact-list{font-size:12.5px;color:var(--text-2);line-height:1.7;letter-spacing:-0.008em;padding-top:12px;border-top:1px solid var(--border)}
+.c-impact-list b{color:var(--text);font-weight:600}
+/* 理由 */
+.c-reason-label{font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:8px;letter-spacing:-0.008em}
+.c-reason{
+  width:100%;background:var(--field);border:1px solid var(--border);border-radius:12px;
+  padding:13px;font-size:15px;color:var(--text);letter-spacing:-0.012em;resize:none;min-height:76px;line-height:1.5;
+}
+.c-reason::placeholder{color:var(--text-3)}
+.c-reason-hint{font-size:11.5px;color:var(--text-3);margin-top:7px;line-height:1.5;letter-spacing:-0.006em}
+/* 確認チェック */
+.c-confirm-row{display:flex;align-items:center;gap:11px;margin:18px 0;padding:13px;border-radius:12px;background:var(--surface);border:1px solid var(--border)}
+.c-check{width:24px;height:24px;border-radius:7px;border:1.5px solid var(--border-strong);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s var(--ease)}
+.c-check svg{width:14px;height:14px;color:#fff;opacity:0;transition:opacity 0.2s var(--ease)}
+.c-check.on{background:var(--g-breaking);border-color:var(--g-breaking)}
+.c-check.on svg{opacity:1}
+.c-confirm-text{font-size:13px;line-height:1.5;letter-spacing:-0.008em;color:var(--text-2)}
+.c-actions{display:flex;gap:10px}
+.c-btn{flex:1;padding:15px;border-radius:14px;font-size:15px;font-weight:700;letter-spacing:-0.012em;transition:all 0.2s var(--ease)}
+.c-btn:active{transform:scale(0.98)}
+.c-btn.keep{background:var(--surface-2);color:var(--text)}
+.c-btn.stop{background:var(--g-breaking);color:#fff}
+.c-btn.stop:disabled{opacity:0.35;pointer-events:none}
+
+.section-divider{font-size:12px;font-weight:700;color:var(--text-3);letter-spacing:0.06em;text-transform:uppercase;margin:26px 0 14px;display:flex;align-items:center;gap:10px}
+.section-divider::after{content:"";flex:1;height:1px;background:var(--border)}
+
+/* 場所オートコンプリート */
+.place-wrap{position:relative}
+.place-input-row{position:relative}
+.place-input-row .input{padding-left:40px}
+.place-pin-mark{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-3);pointer-events:none}
+.place-pin-mark svg{width:17px;height:17px;display:block}
+/* 候補リスト */
+.place-suggestions{
+  margin-top:8px;background:var(--field);border:1px solid var(--border);border-radius:12px;overflow:hidden;
+  display:none;
+}
+.place-suggestions.show{display:block;animation:fade 0.2s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.place-item{display:flex;align-items:center;gap:12px;padding:13px 14px;transition:background 0.15s var(--ease)}
+.place-item+.place-item{border-top:1px solid var(--border)}
+.place-item:active{background:var(--surface-2)}
+.place-item-ic{width:32px;height:32px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--text-2);flex-shrink:0}
+.place-item-ic svg{width:16px;height:16px}
+.place-item-main{flex:1;min-width:0}
+.place-item-name{font-size:14px;font-weight:600;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.place-item-addr{font-size:11.5px;color:var(--text-3);margin-top:2px;letter-spacing:-0.006em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 選択後の地図＋確定した住所 */
+.place-selected{display:none;margin-top:10px}
+.place-selected.show{display:block;animation:fade 0.3s var(--ease)}
+.selected-addr{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);margin-bottom:10px;letter-spacing:-0.008em}
+.selected-addr svg{width:14px;height:14px;color:var(--g-popping);flex-shrink:0}
+.map-box{
+  height:140px;border-radius:12px;overflow:hidden;border:1px solid var(--border);position:relative;
+  background:
+    repeating-linear-gradient(0deg,var(--surface-2),var(--surface-2) 24px,var(--surface) 24px,var(--surface) 25px),
+    repeating-linear-gradient(90deg,var(--surface-2),var(--surface-2) 24px,var(--surface) 24px,var(--surface) 25px);
+}
+.map-road{position:absolute;background:var(--border-strong);opacity:0.5}
+.map-pin{position:absolute;top:50%;left:50%;transform:translate(-50%,-100%);color:var(--g-locking)}
+.map-pin svg{width:32px;height:32px;filter:drop-shadow(0 3px 5px rgba(0,0,0,0.35))}
+
+/* ===== プロトタイプ用：メニューに戻る（本番では削除）===== */
+#proto-menu-fab{
+  position:fixed;right:16px;bottom:16px;z-index:9999;
+  display:flex;align-items:center;gap:7px;
+  padding:11px 15px;border-radius:24px;
+  background:rgba(20,20,26,0.82);color:#fff;
+  border:1px solid rgba(255,255,255,0.18);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:-0.01em;
+  text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.35);
+  transition:transform 0.15s ease,opacity 0.15s ease;cursor:pointer;
+}
+#proto-menu-fab:active{transform:scale(0.94)}
+#proto-menu-fab svg{width:15px;height:15px}
+@media print{#proto-menu-fab{display:none}}
+
+/* キャンセルポリシー：プリセット選択 */
+.policy-presets{display:flex;flex-direction:column;gap:10px}
+.policy-preset{text-align:left;width:100%;background:var(--field,var(--surface-2));border:1.5px solid var(--border);border-radius:13px;padding:14px 15px;transition:all 0.18s var(--ease);position:relative}
+.policy-preset:active{transform:scale(0.99)}
+.policy-preset.selected{border-color:var(--g-locking);background:color-mix(in srgb,var(--g-locking) 7%,var(--surface-2))}
+.pp-head{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.pp-name{font-size:15px;font-weight:700;letter-spacing:-0.012em}
+.pp-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-strong);flex-shrink:0;margin-left:auto;position:relative;transition:all 0.18s var(--ease)}
+.policy-preset.selected .pp-radio{border-color:var(--g-locking)}
+.policy-preset.selected .pp-radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--g-locking)}
+.pp-stages{display:flex;flex-wrap:wrap;gap:6px}
+.pp-stage{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--surface-2);color:var(--text-2);letter-spacing:-0.006em}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="topbar">
+    <button class="topbar-cancel">キャンセル</button>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-title" id="formTitle">レッスンを作成</div>
+    <div class="topbar-spacer"></div>
+    <div class="theme-toggle" id="themeToggle" data-active="dark">
+      <div class="theme-slider"></div>
+      <button class="active" onclick="setTheme('dark')">🌙</button>
+      <button onclick="setTheme('light')">☀️</button>
+    </div>
+  </div>
+
+  <!-- デモ切替：新規作成／編集 -->
+  <div class="demo-bar">
+    <div class="demo-switch">
+      <div class="demo-opt active" onclick="setMode2('create',this)">新規作成</div>
+      <div class="demo-opt" onclick="setMode2('edit',this)">編集（予約者3人）</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- 複製バナー -->
+    <div class="dup-banner" id="dupBanner">
+      <div class="dup-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M4 16V5a2 2 0 012-2h9"/></svg></div>
+      <div class="dup-main">
+        <div class="dup-title">前回のレッスンから複製</div>
+        <div class="dup-sub">レギュラークラスはコピーして日時だけ変更</div>
+      </div>
+      <span class="dup-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+    </div>
+
+    <div class="section-divider">基本情報</div>
+
+    <!-- レッスン独自名 -->
+    <div class="field">
+      <div class="field-label">レッスン名 <span class="req">必須</span></div>
+      <input class="input" placeholder="例：Funky Lockin'" value="Funky Lockin'">
+      <div class="hint-text">あなたらしい独自の名前でOK。一覧で主役として大きく表示されます。</div>
+    </div>
+
+    <!-- 主ジャンル -->
+    <div class="field">
+      <div class="field-label">主ジャンル <span class="req">必須</span></div>
+      <div class="genre-grid">
+        <button class="genre-opt" style="--gc:var(--g-hiphop)">Hip Hop</button>
+        <button class="genre-opt selected" style="--gc:var(--g-locking)">Locking</button>
+        <button class="genre-opt" style="--gc:var(--g-popping)">Popping</button>
+        <button class="genre-opt" style="--gc:var(--g-house)">House</button>
+        <button class="genre-opt" style="--gc:var(--g-breaking)">Breaking</button>
+        <button class="genre-opt" style="--gc:var(--g-waacking)">Waacking</button>
+        <button class="genre-opt" style="--gc:var(--g-jazz)">Jazz</button>
+        <button class="genre-opt" style="--gc:var(--g-krump)">Krump</button>
+        <button class="genre-opt" style="--gc:var(--g-freestyle)">Freestyle</button>
+      </div>
+      <div class="hint-text">1つ選択。色分け・検索の軸になります。当てはまらない場合は Freestyle。</div>
+    </div>
+
+    <!-- サブジャンル -->
+    <div class="field">
+      <div class="field-label">サブジャンル <span class="opt">任意</span></div>
+      <div class="genre-grid">
+        <button class="genre-opt subgenre-opt selected">Popping</button>
+        <button class="genre-opt subgenre-opt">Soul</button>
+        <button class="genre-opt subgenre-opt">Funk</button>
+        <button class="genre-opt subgenre-opt">+ 追加</button>
+      </div>
+    </div>
+
+    <!-- レベル -->
+    <div class="field">
+      <div class="field-label">レベル <span class="req">必須</span></div>
+      <div class="segment">
+        <div class="seg-opt active">初級</div>
+        <div class="seg-opt">中級</div>
+        <div class="seg-opt">上級</div>
+      </div>
+    </div>
+
+    <div class="section-divider">日時・場所</div>
+
+    <!-- 日時 -->
+    <div class="field">
+      <div class="field-label">日時 <span class="req">必須</span></div>
+      <div class="datetime-card">
+        <div class="dt-row"><span class="dt-label">日付</span><span class="dt-value">2026年11月5日 (火)</span></div>
+        <div class="dt-row"><span class="dt-label">開始</span><span class="dt-value">19:00</span></div>
+        <div class="dt-row"><span class="dt-label">終了</span><span class="dt-value">20:30</span></div>
+      </div>
+      <div class="change-warn" id="changeWarn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div>日時や場所を変更すると、<b>予約済みの3人に通知が届きます。</b>都合が合わなくなった生徒はキャンセルする場合があります。</div>
+      </div>
+    </div>
+
+    <!-- 場所（オートコンプリート） -->
+    <div class="field">
+      <div class="field-label">スタジオ・場所 <span class="req">必須</span></div>
+      <div class="place-wrap">
+        <div class="place-input-row">
+          <span class="place-pin-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+          <input class="input" id="placeInput" placeholder="スタジオ名で検索（例：渋谷）" autocomplete="off" value="Studio WORCLE 渋谷" oninput="onPlaceInput(this.value)">
+        </div>
+
+        <!-- 候補リスト -->
+        <div class="place-suggestions" id="placeSuggestions">
+          <div class="place-item" onclick="selectPlace('Studio WORCLE 渋谷','東京都渋谷区宇田川町3-1 2F')">
+            <div class="place-item-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"/></svg></div>
+            <div class="place-item-main">
+              <div class="place-item-name">Studio WORCLE 渋谷</div>
+              <div class="place-item-addr">東京都渋谷区宇田川町3-1 2F</div>
+            </div>
+          </div>
+          <div class="place-item" onclick="selectPlace('レンタルスタジオ 渋谷SG','東京都渋谷区道玄坂2-10-7 5F')">
+            <div class="place-item-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"/></svg></div>
+            <div class="place-item-main">
+              <div class="place-item-name">レンタルスタジオ 渋谷SG</div>
+              <div class="place-item-addr">東京都渋谷区道玄坂2-10-7 5F</div>
+            </div>
+          </div>
+          <div class="place-item" onclick="selectPlace('渋谷ダンススタジオ NOA','東京都渋谷区渋谷1-23-16 8F')">
+            <div class="place-item-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"/></svg></div>
+            <div class="place-item-main">
+              <div class="place-item-name">渋谷ダンススタジオ NOA</div>
+              <div class="place-item-addr">東京都渋谷区渋谷1-23-16 8F</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 選択後：住所＋地図が自動表示 -->
+        <div class="place-selected show" id="placeSelected">
+          <div class="selected-addr">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <span id="selectedAddr">東京都渋谷区宇田川町3-1 2F</span>
+          </div>
+          <div class="map-box">
+            <div class="map-road" style="left:0;right:0;top:58%;height:3px"></div>
+            <div class="map-road" style="top:0;bottom:0;left:38%;width:3px"></div>
+            <span class="map-pin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7z"/><circle cx="12" cy="9" r="2.5" fill="#fff"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <div class="hint-text">スタジオ名を入力して候補から選ぶと、住所と地図が自動で入ります。手入力は不要です。</div>
+    </div>
+
+    <div class="section-divider">公開範囲</div>
+
+    <div class="field">
+      <div class="segment">
+        <div class="seg-opt active" onclick="setVisibility('public')">全員に公開</div>
+        <div class="seg-opt" onclick="setVisibility('followers')">フォロワーだけ</div>
+      </div>
+      <div class="mode-desc" id="visDesc"><b>全員に公開：</b>レッスン検索とあなたのプロフィールに表示されます。</div>
+
+      <div class="reach" id="reachBox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        <div class="reach-text" id="reachText">現在のフォロワー <b>24人</b> に届きます</div>
+      </div>
+      <button class="reach-demo" id="reachDemo" onclick="toggleReach()">デモ：フォロワー0人の状態を見る</button>
+    </div>
+
+    <div class="section-divider">予約・料金</div>
+
+    <!-- 予約方式 -->
+    <div class="field">
+      <div class="field-label">予約方式 <span class="req">必須</span></div>
+      <div class="segment">
+        <div class="seg-opt active" onclick="setMode(this,'reserve')">予約制</div>
+        <div class="seg-opt" onclick="setMode(this,'free')">予約不要</div>
+      </div>
+      <div class="mode-desc" id="modeDesc"><b>予約制：</b>定員を設定し、生徒は事前予約します。満席後にキャンセルが出ると、フォロワーへ自動でお知らせが届きます。</div>
+    </div>
+
+    <!-- 料金・定員 -->
+    <div class="row-2" style="margin-bottom:20px">
+      <div class="field">
+        <div class="field-label">料金 <span class="req">必須</span></div>
+        <div class="input-prefix">
+          <span class="prefix-mark">¥</span>
+          <input class="input" type="text" inputmode="numeric" value="3,000">
+        </div>
+      </div>
+      <div class="field" id="capacityField">
+        <div class="field-label">定員 <span class="opt">任意</span></div>
+        <input class="input" type="text" inputmode="numeric" placeholder="人数" value="8">
+      </div>
+    </div>
+
+    <!-- キャンセルポリシー -->
+    <div class="field">
+      <div class="field-label">キャンセルポリシー</div>
+      <div class="policy-presets" id="policyPresets">
+        <button class="policy-preset selected" onclick="pickPolicy(this)">
+          <div class="pp-head"><span class="pp-name">プロフィールの既定を使う</span><span class="pp-radio"></span></div>
+          <div class="pp-stages"><span class="pp-stage">標準：3日前まで無料 / 前日50% / 当日100%</span></div>
+        </button>
+        <button class="policy-preset" onclick="pickPolicy(this)">
+          <div class="pp-head"><span class="pp-name">ゆるめ</span><span class="pp-radio"></span></div>
+          <div class="pp-stages"><span class="pp-stage">前日まで無料</span><span class="pp-stage">当日 50%</span></div>
+        </button>
+        <button class="policy-preset" onclick="pickPolicy(this)">
+          <div class="pp-head"><span class="pp-name">標準</span><span class="pp-radio"></span></div>
+          <div class="pp-stages"><span class="pp-stage">3日前まで無料</span><span class="pp-stage">前日 50%</span><span class="pp-stage">当日 100%</span></div>
+        </button>
+        <button class="policy-preset" onclick="pickPolicy(this)">
+          <div class="pp-head"><span class="pp-name">厳しめ</span><span class="pp-radio"></span></div>
+          <div class="pp-stages"><span class="pp-stage">7日前まで無料</span><span class="pp-stage">3日前 50%</span><span class="pp-stage">前日以降 100%</span></div>
+        </button>
+      </div>
+      <div class="hint-text">このレッスンだけ個別に設定できます。既定のままでOKなら一番上のまま。MVPではキャンセル料の自動徴収は行わず、生徒に方針として表示されます。</div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">メッセージ <span class="opt">任意</span></div>
+      <textarea class="textarea" placeholder="例：振替は柔軟に対応します。体調不良の場合はお気軽にご相談ください。"></textarea>
+      <div class="hint-text">キャンセルに関する補足を、生徒に向けてひとこと添えられます。</div>
+    </div>
+
+    <div class="section-divider">詳細</div>
+
+    <!-- 説明 -->
+    <div class="field">
+      <div class="field-label">レッスン説明 <span class="opt">任意</span></div>
+      <textarea class="textarea" placeholder="レッスンの内容・対象・持ち物などを自由に記入">初心者向けのLockingクラス。基礎のポイント・ロック・トゥエルを音楽に合わせて練習します。動きやすい服装でお越しください。</textarea>
+    </div>
+
+    <!-- 危険な操作（編集モードのみ） -->
+    <div class="danger-zone" id="dangerZone">
+      <div class="danger-label">レッスンの中止</div>
+      <button class="danger-btn" onclick="openCancel()">このレッスンを中止する</button>
+      <div class="danger-hint">中止すると予約者全員に通知が届き、レッスンは一覧から削除されます。この操作は取り消せません。</div>
+    </div>
+
+  </div>
+
+  <!-- 保存バー -->
+  <div class="save-bar">
+    <button class="save-draft" id="saveDraft">下書き</button>
+    <button class="save-publish" id="savePublish">レッスンを公開</button>
+  </div>
+
+</div>
+
+<!-- ===== 中止確認シート ===== -->
+<div class="c-overlay" id="cOverlay" onclick="closeCancel()"></div>
+<div class="c-sheet" id="cSheet">
+  <div class="c-handle"></div>
+
+  <div class="c-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+  </div>
+  <div class="c-title">レッスンを中止しますか？</div>
+  <div class="c-sub">Funky Lockin'<br>11月5日 (火) 19:00〜20:30</div>
+
+  <!-- 誰に影響するかを見せる -->
+  <div class="c-impact">
+    <div class="c-impact-head">
+      <div class="c-faces">
+          <div class="c-face" style="background-image:url(data:image/png;base64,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)"></div>
+          <div class="c-face" style="background-image:url(data:image/png;base64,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)"></div>
+          <div class="c-face" style="background-image:url(data:image/png;base64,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)"></div>
+      </div>
+      <div class="c-impact-num"><b>3人</b>が予約しています</div>
+    </div>
+    <div class="c-impact-list">
+      中止すると、以下が実行されます。<br>
+      ・予約者全員に<b>中止の通知</b>が届きます<br>
+      ・この先生の<b>フォロワー</b>にも空き枠のお知らせが届きます<br>
+      ・レッスンは一覧から<b>削除</b>されます
+    </div>
+  </div>
+
+  <div class="c-reason-label">中止の理由（任意）</div>
+  <textarea class="c-reason" placeholder="例：体調不良のため中止します。振替の日程は追ってご連絡します。"></textarea>
+  <div class="c-reason-hint">入力した理由はそのまま生徒への通知に載ります。ひとこと添えるだけで、信頼の残り方が変わります。</div>
+
+  <div class="c-confirm-row" onclick="toggleConfirm()">
+    <div class="c-check" id="cCheck">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+    <div class="c-confirm-text">予約者3人に中止が通知されることを理解しました</div>
+  </div>
+
+  <div class="c-actions">
+    <button class="c-btn keep" onclick="closeCancel()">やめる</button>
+    <button class="c-btn stop" id="cStopBtn" disabled onclick="doCancel()">中止する</button>
+  </div>
+</div>
+
+<script>
+function setTheme(mode){
+  document.documentElement.setAttribute('data-theme',mode);
+  const tg=document.getElementById('themeToggle');
+  tg.setAttribute('data-active',mode);
+  tg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  tg.querySelector(mode==='dark'?'button:nth-of-type(1)':'button:nth-of-type(2)').classList.add('active');
+}
+setTheme('dark');
+
+/* 新規作成／編集モードの切り替え
+   フォーム自体は同じ。違うのは「複製バナー」「保存ボタン」「中止の可否」 */
+function setMode2(mode, el){
+  document.querySelectorAll('.demo-opt').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  const isEdit = mode === 'edit';
+  document.getElementById('formTitle').textContent = isEdit ? 'レッスンを編集' : 'レッスンを作成';
+  document.getElementById('dupBanner').style.display = isEdit ? 'none' : 'flex';
+  document.getElementById('changeWarn').classList.toggle('show', isEdit);
+  document.getElementById('dangerZone').classList.toggle('show', isEdit);
+  document.getElementById('saveDraft').style.display = isEdit ? 'none' : 'block';
+  document.getElementById('savePublish').textContent = isEdit ? '変更を保存' : 'レッスンを公開';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* 中止フロー：チェックを入れるまで実行できない */
+function openCancel(){
+  document.getElementById('cOverlay').classList.add('show');
+  document.getElementById('cSheet').classList.add('show');
+}
+function closeCancel(){
+  document.getElementById('cOverlay').classList.remove('show');
+  document.getElementById('cSheet').classList.remove('show');
+}
+function toggleConfirm(){
+  const c = document.getElementById('cCheck');
+  c.classList.toggle('on');
+  document.getElementById('cStopBtn').disabled = !c.classList.contains('on');
+}
+function doCancel(){
+  closeCancel();
+  setTimeout(()=>alert('レッスンを中止し、予約者3人とフォロワーに通知を送りました（デモ）'),260);
+}
+
+// 主ジャンル：単一選択
+document.querySelectorAll('.genre-opt:not(.subgenre-opt)').forEach(o=>{
+  o.addEventListener('click',()=>{
+    document.querySelectorAll('.genre-opt:not(.subgenre-opt)').forEach(x=>x.classList.remove('selected'));
+    o.classList.add('selected');
+  });
+});
+// サブジャンル：複数選択
+document.querySelectorAll('.subgenre-opt').forEach(o=>{
+  o.addEventListener('click',()=>o.classList.toggle('selected'));
+});
+// レベル・セグメント
+document.querySelectorAll('.segment').forEach(seg=>{
+  seg.querySelectorAll('.seg-opt').forEach(o=>{
+    o.addEventListener('click',()=>{
+      seg.querySelectorAll('.seg-opt').forEach(x=>x.classList.remove('active'));
+      o.classList.add('active');
+    });
+  });
+});
+
+/* ===== 公開範囲 =====
+   フォロワー限定を選ぶと「何人に届くか」を出す。
+   0人のまま作ると誰も予約できない事故になるので、その場合は警告表示に変える。 */
+let demoFollowers = 24;
+let currentVis = 'public';
+
+function setVisibility(mode){
+  currentVis = mode;
+  const desc = document.getElementById('visDesc');
+  const reach = document.getElementById('reachBox');
+  const demo  = document.getElementById('reachDemo');
+  if(mode === 'public'){
+    desc.innerHTML = '<b>全員に公開：</b>レッスン検索とあなたのプロフィールに表示されます。';
+    reach.classList.remove('show');
+    demo.classList.remove('show');
+  }else{
+    desc.innerHTML = '<b>フォロワーだけ：</b>レッスン検索には出ません。フォロワーはあなたのプロフィールからいつでも見つけられます。';
+    reach.classList.add('show');
+    demo.classList.add('show');
+    renderReach();
+  }
+}
+
+function renderReach(){
+  const reach = document.getElementById('reachBox');
+  const text  = document.getElementById('reachText');
+  if(demoFollowers > 0){
+    reach.classList.remove('warn');
+    text.innerHTML = '現在のフォロワー <b>' + demoFollowers + '人</b> に届きます';
+  }else{
+    reach.classList.add('warn');
+    text.innerHTML = '<b>フォロワーがまだ0人です。</b>このまま公開すると、誰にも届きません。';
+  }
+}
+
+function toggleReach(){
+  demoFollowers = demoFollowers > 0 ? 0 : 24;
+  document.getElementById('reachDemo').textContent =
+    demoFollowers > 0 ? 'デモ：フォロワー0人の状態を見る' : 'デモ：フォロワー24人の状態に戻す';
+  renderReach();
+}
+
+// 予約方式の説明切り替え
+function setMode(el,mode){
+  const desc=document.getElementById('modeDesc');
+  const cap=document.getElementById('capacityField');
+  if(mode==='reserve'){
+    desc.innerHTML='<b>予約制：</b>定員を設定し、生徒は事前予約します。満席後にキャンセルが出ると、フォロワーへ自動でお知らせが届きます。';
+    cap.style.opacity='1';cap.style.pointerEvents='auto';
+  }else{
+    desc.innerHTML='<b>予約不要：</b>「当日直接おいでください」と表示されます。事前予約なしで参加OK。定員管理はゆるめです。';
+    cap.style.opacity='0.4';cap.style.pointerEvents='none';
+  }
+}
+
+// 場所オートコンプリート
+function onPlaceInput(val){
+  const sug=document.getElementById('placeSuggestions');
+  const sel=document.getElementById('placeSelected');
+  // 何か入力されたら候補を表示、選択済み地図は隠す
+  if(val.trim().length>0){
+    sug.classList.add('show');
+    sel.classList.remove('show');
+  }else{
+    sug.classList.remove('show');
+    sel.classList.remove('show');
+  }
+}
+function selectPlace(name,addr){
+  document.getElementById('placeInput').value=name;
+  document.getElementById('selectedAddr').textContent=addr;
+  document.getElementById('placeSuggestions').classList.remove('show');
+  document.getElementById('placeSelected').classList.add('show');
+}
+
+function pickPolicy(el){
+  document.querySelectorAll('.policy-preset').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+}
+</script>
+<a href="index.html" id="proto-menu-fab" title="プロトタイプのメニューに戻る">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+メニュー
+</a>
+</body>
+</html>

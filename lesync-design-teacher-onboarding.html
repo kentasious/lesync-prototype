@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>LESYNC - 先生をはじめる（初回）ラフ</title>
+<style>
+:root{
+  --g-hiphop:#FF6B35;--g-house:#74B9FF;--g-breaking:#FF4D6D;
+  --g-popping:#00B894;--g-locking:#FDCB6E;--g-waacking:#A29BFE;
+  --g-jazz:#FD79A8;--g-krump:#6C5CE7;--g-freestyle:#B2BEC3;--ig-blue:#0095F6;
+  --radius:16px;--ease:cubic-bezier(0.4,0,0.2,1);--maxw:430px;
+  --teacher:#FDCB6E;
+}
+:root,[data-theme="dark"]{
+  --bg:#0B0B0F;--surface:#16161C;--surface-2:#1E1E26;
+  --border:rgba(255,255,255,0.08);--border-strong:rgba(255,255,255,0.14);
+  --text:#F2F2F5;--text-2:#9A9AA5;--text-3:#63636E;--field:#12121A;
+}
+[data-theme="light"]{
+  --bg:#FAFAFB;--surface:#FFFFFF;--surface-2:#F3F3F5;
+  --border:rgba(0,0,0,0.08);--border-strong:rgba(0,0,0,0.14);
+  --text:#16161C;--text-2:#6A6A75;--text-3:#A0A0AB;--field:#FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-feature-settings:"kern" 1;text-rendering:optimizeLegibility;
+  background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-size:17px;line-height:1.29;letter-spacing:-0.022em;
+  transition:background 0.4s var(--ease),color 0.4s var(--ease);min-height:100vh;
+}
+button,input,textarea{font-family:inherit;border:none;background:none;color:inherit;outline:none}
+button{cursor:pointer}
+.phone{max-width:var(--maxw);margin:0 auto;min-height:100vh;background:var(--bg);transition:background 0.4s var(--ease);padding-bottom:100px}
+
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;
+  padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));
+  background:color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);
+}
+.topbar-cancel{font-size:15px;color:var(--text-2);letter-spacing:-0.01em}
+.topbar-title{font-size:17px;font-weight:700;letter-spacing:-0.014em}
+.topbar-spacer{flex:1}
+.theme-toggle{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px;position:relative}
+.theme-toggle button{width:30px;height:26px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-3);z-index:1;transition:color 0.3s var(--ease)}
+.theme-toggle button.active{color:var(--text)}
+.theme-slider{position:absolute;top:3px;left:3px;width:30px;height:26px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border-strong);transition:transform 0.3s var(--ease)}
+.theme-toggle[data-active="light"] .theme-slider{transform:translateX(30px)}
+
+/* 初回歓迎バナー */
+.welcome-hero-banner{padding:20px 20px 4px}
+.whb-title{font-size:22px;font-weight:700;letter-spacing:-0.018em;margin-bottom:8px}
+.whb-text{font-size:13.5px;color:var(--text-2);line-height:1.6;letter-spacing:-0.008em}
+.whb-text b{color:var(--text);font-weight:600}
+/* ===== プレビュー（自分の色が即反映）===== */
+.preview{position:relative;margin-bottom:8px}
+.pv-cover{
+  height:120px;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--teacher) 45%,transparent),transparent 70%),var(--surface-2);
+  transition:background 0.4s var(--ease);
+}
+.pv-cover-fade{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,var(--bg))}
+.pv-cam{
+  position:absolute;right:14px;bottom:14px;z-index:3;
+  display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;
+  background:rgba(0,0,0,0.5);color:#fff;font-size:12px;font-weight:600;letter-spacing:-0.008em;
+  backdrop-filter:blur(8px);
+}
+.pv-cam svg{width:14px;height:14px}
+.pv-head{padding:0 20px;margin-top:-38px;position:relative;z-index:2;display:flex;align-items:flex-end;gap:14px}
+.pv-avatar-wrap{position:relative;flex-shrink:0}
+.pv-avatar{
+  width:76px;height:76px;border-radius:21px;background:var(--teacher);
+  background-size:cover;background-position:center;border:3px solid var(--bg);
+  transition:background-color 0.4s var(--ease);
+}
+.pv-avatar-cam{
+  position:absolute;right:-3px;bottom:-3px;width:26px;height:26px;border-radius:50%;
+  background:var(--ig-blue);border:2.5px solid var(--bg);display:flex;align-items:center;justify-content:center;
+}
+.pv-avatar-cam svg{width:12px;height:12px;color:#fff}
+.pv-name-area{padding-bottom:4px}
+.pv-name{font-size:19px;font-weight:700;letter-spacing:-0.015em}
+.pv-handle{font-size:13px;color:var(--text-3);letter-spacing:-0.006em;margin-top:1px}
+
+.preview-label{
+  font-size:11px;color:var(--text-3);text-align:center;padding:10px 20px 0;letter-spacing:-0.006em;
+}
+
+.content{padding:16px}
+
+.section-divider{font-size:12px;font-weight:700;color:var(--text-3);letter-spacing:0.06em;text-transform:uppercase;margin:24px 0 14px;display:flex;align-items:center;gap:10px}
+.section-divider:first-child{margin-top:8px}
+.section-divider::after{content:"";flex:1;height:1px;background:var(--border)}
+
+.field{margin-bottom:20px}
+.field-label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:8px;letter-spacing:-0.008em}
+.req{font-size:10px;font-weight:700;color:var(--g-breaking);background:color-mix(in srgb,var(--g-breaking) 14%,transparent);padding:2px 6px;border-radius:5px}
+.opt{font-size:10px;font-weight:600;color:var(--text-3);background:var(--surface-2);padding:2px 6px;border-radius:5px}
+.input,.textarea{width:100%;background:var(--field);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:16px;color:var(--text);letter-spacing:-0.014em;transition:border-color 0.2s var(--ease)}
+.input:focus,.textarea:focus{border-color:var(--border-strong)}
+.input::placeholder,.textarea::placeholder{color:var(--text-3)}
+.textarea{resize:none;min-height:96px;line-height:1.5}
+.hint-text{font-size:11.5px;color:var(--text-3);margin-top:6px;letter-spacing:-0.006em;line-height:1.5}
+.char-count{font-size:11px;color:var(--text-3);text-align:right;margin-top:5px}
+
+/* ハンドル入力 */
+.handle-wrap{position:relative}
+.handle-wrap .input{padding-left:30px}
+.handle-at{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-3);font-size:16px;pointer-events:none}
+.handle-ok{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--g-popping);margin-top:6px;letter-spacing:-0.006em}
+.handle-ok svg{width:13px;height:13px}
+
+/* テーマカラー選択 */
+.color-grid{display:flex;flex-wrap:wrap;gap:11px}
+.color-opt{
+  width:44px;height:44px;border-radius:13px;position:relative;
+  transition:transform 0.15s var(--ease);border:2px solid transparent;
+}
+.color-opt:active{transform:scale(0.9)}
+.color-swatch{position:absolute;inset:3px;border-radius:9px;background:var(--c)}
+.color-opt.selected{border-color:var(--text)}
+.color-opt.selected::after{
+  content:"";position:absolute;right:-3px;top:-3px;width:16px;height:16px;border-radius:50%;
+  background:var(--text);border:2px solid var(--bg);
+}
+
+
+/* 教えているジャンル（複数選択） */
+.genre-grid{display:flex;flex-wrap:wrap;gap:8px}
+.genre-opt{font-size:13px;font-weight:600;padding:9px 14px;border-radius:20px;letter-spacing:-0.01em;background:var(--field);border:1px solid var(--border);color:var(--text-2);transition:all 0.15s var(--ease)}
+.genre-opt:active{transform:scale(0.95)}
+.genre-opt.selected{background:color-mix(in srgb,var(--gc) 18%,transparent);color:var(--gc);border-color:color-mix(in srgb,var(--gc) 45%,transparent);font-weight:700}
+
+/* SNS入力 */
+.sns-row{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.sns-ic{width:40px;height:40px;border-radius:11px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--text-2);flex-shrink:0}
+.sns-ic svg{width:19px;height:19px}
+.sns-row .input{flex:1;padding:11px 13px;font-size:15px}
+
+/* 決済方法トグル */
+.pay-list{background:var(--field);border:1px solid var(--border);border-radius:12px;padding:2px 14px}
+.pay-item{display:flex;align-items:center;gap:12px;padding:13px 0}
+.pay-item+.pay-item{border-top:1px solid var(--border)}
+.pay-ic{width:32px;height:32px;border-radius:9px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--text-2);flex-shrink:0}
+.pay-ic svg{width:16px;height:16px}
+.pay-main{flex:1;min-width:0}
+.pay-name{font-size:14px;font-weight:600;letter-spacing:-0.008em}
+.pay-detail-input{width:100%;font-size:12px;color:var(--text-2);margin-top:3px;letter-spacing:-0.006em;background:none;border:none;padding:0}
+.pay-detail-input::placeholder{color:var(--text-3)}
+/* スイッチ */
+.switch{width:44px;height:26px;border-radius:20px;background:var(--surface-2);border:1px solid var(--border-strong);position:relative;flex-shrink:0;transition:all 0.25s var(--ease)}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--text-3);transition:all 0.25s var(--ease)}
+.switch.on{background:var(--g-popping);border-color:var(--g-popping)}
+.switch.on::after{transform:translateX(18px);background:#fff}
+
+
+/* キャンセルポリシー：プリセット選択 */
+.policy-presets{display:flex;flex-direction:column;gap:10px}
+.policy-preset{
+  text-align:left;width:100%;background:var(--field);border:1.5px solid var(--border);border-radius:13px;
+  padding:14px 15px;transition:all 0.18s var(--ease);position:relative;
+}
+.policy-preset:active{transform:scale(0.99)}
+.policy-preset.selected{border-color:var(--g-locking);background:color-mix(in srgb,var(--g-locking) 7%,var(--field))}
+.pp-head{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.pp-name{font-size:15px;font-weight:700;letter-spacing:-0.012em}
+.pp-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-strong);flex-shrink:0;margin-left:auto;position:relative;transition:all 0.18s var(--ease)}
+.policy-preset.selected .pp-radio{border-color:var(--g-locking)}
+.policy-preset.selected .pp-radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--g-locking)}
+.pp-stages{display:flex;flex-wrap:wrap;gap:6px}
+.pp-stage{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--surface-2);color:var(--text-2);letter-spacing:-0.006em}
+.pp-note{font-size:11.5px;color:var(--text-3);margin-top:10px;line-height:1.55;letter-spacing:-0.006em}
+
+/* 保存バー */
+.save-bar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--maxw);z-index:60;
+  padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,var(--bg) 65%,transparent);
+}
+.save-btn{width:100%;padding:16px;border-radius:14px;background:var(--text);color:var(--bg);font-size:16px;font-weight:700;letter-spacing:-0.012em;transition:all 0.2s var(--ease)}
+.save-btn:active{transform:scale(0.98);opacity:0.9}
+
+/* ===== プロトタイプ用：メニューに戻る（本番では削除）===== */
+#proto-menu-fab{
+  position:fixed;right:16px;bottom:16px;z-index:9999;
+  display:flex;align-items:center;gap:7px;
+  padding:11px 15px;border-radius:24px;
+  background:rgba(20,20,26,0.82);color:#fff;
+  border:1px solid rgba(255,255,255,0.18);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:-0.01em;
+  text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.35);
+  transition:transform 0.15s ease,opacity 0.15s ease;cursor:pointer;
+}
+#proto-menu-fab:active{transform:scale(0.94)}
+#proto-menu-fab svg{width:15px;height:15px}
+@media print{#proto-menu-fab{display:none}}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="topbar">
+    <button class="topbar-cancel">あとで</button>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-title">先生プロフィールを作成</div>
+    <div class="topbar-spacer"></div>
+    <div class="theme-toggle" id="themeToggle" data-active="dark">
+      <div class="theme-slider"></div>
+      <button class="active" onclick="setTheme('dark')">🌙</button>
+      <button onclick="setTheme('light')">☀️</button>
+    </div>
+  </div>
+
+  <!-- 初回歓迎バナー -->
+  <div class="welcome-hero-banner">
+    <div class="whb-title">先生をはじめましょう</div>
+    <div class="whb-text">あなたのレッスンを届けるために、まずプロフィールを整えます。テーマカラーや自己紹介で「あなたの色」を出しましょう。<b>あとからいつでも編集できます。</b></div>
+  </div>
+
+  <!-- プレビュー -->
+  <div class="preview">
+    <div class="pv-cover">
+      <div class="pv-cover-fade"></div>
+      <span class="pv-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/><circle cx="12" cy="12.5" r="3.5"/></svg>カバーを変更</span>
+    </div>
+    <div class="pv-head">
+      <div class="pv-avatar-wrap">
+        <div class="pv-avatar" id="pvAvatar" style="background-image:url(data:image/png;base64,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)"></div>
+        <span class="pv-avatar-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/><circle cx="12" cy="12.5" r="3.5"/></svg></span>
+      </div>
+      <div class="pv-name-area">
+        <div class="pv-name" id="pvName">あなたの名前</div>
+        <div class="pv-handle" id="pvHandle">@yuki_dance</div>
+      </div>
+    </div>
+  </div>
+  <div class="preview-label">生徒からはこう見えます</div>
+
+  <div class="content">
+
+    <div class="section-divider">基本情報</div>
+
+    <div class="field">
+      <div class="field-label">表示名 <span class="req">必須</span></div>
+      <input class="input" id="nameInput" placeholder="ダンスネームを入力" oninput="document.getElementById('pvName').textContent=this.value||'あなたの名前'">
+      <div class="hint-text">ダンスネームでOK。同じ名前の先生がいてもハンドルで区別されます。</div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">ハンドル <span class="req">必須</span></div>
+      <div class="handle-wrap">
+        <span class="handle-at">@</span>
+        <input class="input" id="handleInput" value="yuki_dance" oninput="document.getElementById('pvHandle').textContent='@'+(this.value||'')">
+      </div>
+      <div class="handle-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>このハンドルは使えます</div>
+      <div class="hint-text">あなた専用のIDです。プロフィールURL（lesync.net/@yuki_dance）になります。Instagramと同じにするのがおすすめ。</div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">自己紹介 <span class="opt">任意</span></div>
+      <textarea class="textarea" id="bioInput" maxlength="200" placeholder="どんなレッスンをする先生か、ひとことで伝えましょう。" oninput="document.getElementById('bioCount').textContent=this.value.length+' / 200'"></textarea>
+      <div class="char-count" id="bioCount">0 / 200</div>
+    </div>
+
+    <div class="section-divider">自分の色</div>
+
+    <div class="field">
+      <div class="field-label">テーマカラー</div>
+      <div class="color-grid">
+        <button class="color-opt" style="--c:var(--g-hiphop)" onclick="setColor(this,'#FF6B35')"><span class="color-swatch"></span></button>
+        <button class="color-opt" style="--c:var(--g-house)" onclick="setColor(this,'#74B9FF')"><span class="color-swatch"></span></button>
+        <button class="color-opt" style="--c:var(--g-breaking)" onclick="setColor(this,'#FF4D6D')"><span class="color-swatch"></span></button>
+        <button class="color-opt" style="--c:var(--g-popping)" onclick="setColor(this,'#00B894')"><span class="color-swatch"></span></button>
+        <button class="color-opt selected" style="--c:var(--g-locking)" onclick="setColor(this,'#FDCB6E')"><span class="color-swatch"></span></button>
+        <button class="color-opt" style="--c:var(--g-waacking)" onclick="setColor(this,'#A29BFE')"><span class="color-swatch"></span></button>
+        <button class="color-opt" style="--c:var(--g-jazz)" onclick="setColor(this,'#FD79A8')"><span class="color-swatch"></span></button>
+        <button class="color-opt" style="--c:var(--g-krump)" onclick="setColor(this,'#6C5CE7')"><span class="color-swatch"></span></button>
+        <button class="color-opt" style="--c:var(--g-freestyle)" onclick="setColor(this,'#B2BEC3')"><span class="color-swatch"></span></button>
+      </div>
+      <div class="hint-text">あなたのページのアクセントになります。上のプレビューで確認できます。</div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">教えているジャンル <span class="opt">任意・複数可</span></div>
+      <div class="genre-grid">
+        <button class="genre-opt" style="--gc:var(--g-hiphop)">Hip Hop</button>
+        <button class="genre-opt selected" style="--gc:var(--g-locking)">Locking</button>
+        <button class="genre-opt selected" style="--gc:var(--g-popping)">Popping</button>
+        <button class="genre-opt" style="--gc:var(--g-house)">House</button>
+        <button class="genre-opt" style="--gc:var(--g-breaking)">Breaking</button>
+        <button class="genre-opt" style="--gc:var(--g-waacking)">Waacking</button>
+        <button class="genre-opt" style="--gc:var(--g-jazz)">Jazz</button>
+        <button class="genre-opt" style="--gc:var(--g-krump)">Krump</button>
+        <button class="genre-opt" style="--gc:var(--g-freestyle)">Freestyle</button>
+      </div>
+      <div class="hint-text">当てはまるものをすべて選べます。レッスンごとのジャンルはレッスン作成時に別途設定するので、ここは「何を教える人か」の目安です。</div>
+    </div>
+
+    <div class="section-divider">SNSリンク</div>
+
+    <div class="field">
+      <div class="sns-row">
+        <div class="sns-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg></div>
+        <input class="input" placeholder="Instagram のユーザー名" value="yuki_dance">
+      </div>
+      <div class="sns-row">
+        <div class="sns-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg></div>
+        <input class="input" placeholder="YouTube チャンネルURL">
+      </div>
+      <div class="sns-row">
+        <div class="sns-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg></div>
+        <input class="input" placeholder="X のユーザー名">
+      </div>
+      <div class="hint-text">LESYNCは予約のハブ、世界観の発信はInstagramで。リンクを貼って行き来できるようにしましょう。</div>
+    </div>
+
+    <div class="section-divider">支払い・ポリシー</div>
+
+    <div class="field">
+      <div class="field-label">対応する支払い方法</div>
+      <div class="pay-list">
+        <div class="pay-item">
+          <div class="pay-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+          <div class="pay-main"><div class="pay-name">当日現金</div></div>
+          <button class="switch on" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="pay-item">
+          <div class="pay-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg></div>
+          <div class="pay-main">
+            <div class="pay-name">PayPay</div>
+            <input class="pay-detail-input" placeholder="PayPay ID を入力" value="yuki_dance_pay">
+          </div>
+          <button class="switch on" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="pay-item">
+          <div class="pay-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><line x1="5" y1="10" x2="5" y2="18"/><line x1="9.5" y1="10" x2="9.5" y2="18"/><line x1="14.5" y1="10" x2="14.5" y2="18"/><line x1="19" y1="10" x2="19" y2="18"/><line x1="3.5" y1="18" x2="20.5" y2="18"/></svg></div>
+          <div class="pay-main">
+            <div class="pay-name">銀行振込</div>
+            <input class="pay-detail-input" placeholder="銀行名・支店名を入力" value="みずほ銀行 渋谷支店">
+          </div>
+          <button class="switch on" onclick="this.classList.toggle('on')"></button>
+        </div>
+      </div>
+      <div class="hint-text">アプリ内では決済しません。当日の受け渡し方法として生徒に表示されます。</div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">キャンセルポリシー</div>
+      <div class="policy-presets" id="policyPresets">
+        <button class="policy-preset" onclick="pickPolicy(this)">
+          <div class="pp-head"><span class="pp-name">ゆるめ</span><span class="pp-radio"></span></div>
+          <div class="pp-stages">
+            <span class="pp-stage">前日まで無料</span>
+            <span class="pp-stage">当日 50%</span>
+          </div>
+        </button>
+        <button class="policy-preset selected" onclick="pickPolicy(this)">
+          <div class="pp-head"><span class="pp-name">標準</span><span class="pp-radio"></span></div>
+          <div class="pp-stages">
+            <span class="pp-stage">3日前まで無料</span>
+            <span class="pp-stage">前日 50%</span>
+            <span class="pp-stage">当日 100%</span>
+          </div>
+        </button>
+        <button class="policy-preset" onclick="pickPolicy(this)">
+          <div class="pp-head"><span class="pp-name">厳しめ</span><span class="pp-radio"></span></div>
+          <div class="pp-stages">
+            <span class="pp-stage">7日前まで無料</span>
+            <span class="pp-stage">3日前 50%</span>
+            <span class="pp-stage">前日以降 100%</span>
+          </div>
+        </button>
+      </div>
+      <div class="pp-note">MVPではキャンセル料の自動徴収は行いません。生徒に方針として表示され、実際のやり取りは先生・生徒間で行います。（自動徴収は今後のアップデートで対応予定）</div>
+
+      <div class="field" style="margin-top:20px">
+        <div class="field-label">メッセージ <span class="opt">任意</span></div>
+        <textarea class="textarea" placeholder="例：振替は柔軟に対応します。体調不良の場合はお気軽にご相談ください。"></textarea>
+        <div class="hint-text">キャンセルに関する補足を、生徒に向けてひとこと添えられます。</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="save-bar">
+    <button class="save-btn">この内容で先生をはじめる</button>
+  </div>
+
+</div>
+
+<script>
+function setTheme(mode){
+  document.documentElement.setAttribute('data-theme',mode);
+  const tg=document.getElementById('themeToggle');
+  tg.setAttribute('data-active',mode);
+  tg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  tg.querySelector(mode==='dark'?'button:nth-of-type(1)':'button:nth-of-type(2)').classList.add('active');
+}
+setTheme('dark');
+
+/* テーマカラー選択 → プレビューに即反映 */
+function setColor(el,hex){
+  document.querySelectorAll('.color-opt').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  document.documentElement.style.setProperty('--teacher',hex);
+}
+/* 教えているジャンル：複数選択 */
+document.querySelectorAll('.genre-opt').forEach(o=>o.addEventListener('click',()=>o.classList.toggle('selected')));
+
+/* キャンセルポリシー：プリセット単一選択 */
+function pickPolicy(el){
+  document.querySelectorAll('.policy-preset').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+}
+</script>
+<a href="index.html" id="proto-menu-fab" title="プロトタイプのメニューに戻る">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+メニュー
+</a>
+</body>
+</html>

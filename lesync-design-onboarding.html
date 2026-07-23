@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>LESYNC - オンボーディング ラフ</title>
+<style>
+:root {
+  --g-hiphop:#FF6B35; --g-house:#74B9FF; --g-breaking:#FF4D6D;
+  --g-popping:#00B894; --g-locking:#FDCB6E; --g-waacking:#A29BFE;
+  --g-jazz:#FD79A8; --g-krump:#6C5CE7; --g-freestyle:#B2BEC3; --ig-blue:#0095F6;
+  --radius:16px; --radius-sm:10px; --ease:cubic-bezier(0.4,0,0.2,1); --maxw:430px;
+}
+:root, [data-theme="dark"] {
+  --bg:#0B0B0F; --surface:#16161C; --surface-2:#1E1E26;
+  --border:rgba(255,255,255,0.08); --border-strong:rgba(255,255,255,0.14);
+  --text:#F2F2F5; --text-2:#9A9AA5; --text-3:#63636E;
+}
+[data-theme="light"] {
+  --bg:#FAFAFB; --surface:#FFFFFF; --surface-2:#F3F3F5;
+  --border:rgba(0,0,0,0.08); --border-strong:rgba(0,0,0,0.14);
+  --text:#16161C; --text-2:#6A6A75; --text-3:#A0A0AB;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-feature-settings:"kern" 1;text-rendering:optimizeLegibility;
+  background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-size:17px;line-height:1.29;letter-spacing:-0.022em;
+  transition:background 0.4s var(--ease),color 0.4s var(--ease);min-height:100vh;min-height:var(--app-h,100dvh);
+}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer}
+.phone{max-width:var(--maxw);margin:0 auto;min-height:100vh;min-height:var(--app-h,100dvh);background:var(--bg);transition:background 0.4s var(--ease);position:relative;overflow:hidden;display:flex;flex-direction:column}
+
+/* テーマトグル（右上・控えめ） */
+.theme-toggle{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;z-index:10;display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px}
+.theme-toggle button{width:30px;height:26px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-3);z-index:1;transition:color 0.3s var(--ease)}
+.theme-toggle button.active{color:var(--text)}
+.theme-slider{position:absolute;top:3px;left:3px;width:30px;height:26px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border-strong);transition:transform 0.3s var(--ease)}
+.theme-toggle[data-active="light"] .theme-slider{transform:translateX(30px)}
+
+.view{display:none;flex-direction:column;flex:1}
+.view.active{display:flex;animation:fade 0.4s var(--ease)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* ===== ウェルカム画面 ===== */
+.welcome{flex:1;display:flex;flex-direction:column;padding:0 28px calc(64px + env(safe-area-inset-bottom))}
+/* ヒーロー：光学的中心（幾何中心より約7%上）に配置。どセンターだと沈んで見えるため */
+.welcome-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding-bottom:7%}
+.brand-logo{width:45%;max-width:280px;height:auto}
+.brand-logo path{fill:var(--text);transition:fill 0.4s var(--ease)}
+/* タグライン：1行・文字間を少し広げて上品に */
+.welcome-tagline{
+  font-size:17px;font-weight:600;line-height:1.5;text-align:center;white-space:nowrap;
+  letter-spacing:0.04em;color:var(--text);
+}
+/* アクション：下部・左右に余白を持たせて洗練を演出。少し上げて下に余裕 */
+.welcome-actions{display:flex;flex-direction:column;align-items:center;gap:20px}
+.btn-primary{width:66%;padding:18px;border-radius:14px;background:#fff;color:#111;font-size:16px;font-weight:700;letter-spacing:-0.012em;transition:all 0.2s var(--ease)}
+.btn-primary:active{transform:scale(0.98);opacity:0.92}
+.btn-text{font-size:14px;color:var(--text-3);font-weight:500;letter-spacing:-0.01em}
+.btn-text b{color:var(--text);font-weight:700}
+[data-theme="light"] .btn-primary{background:var(--text);color:var(--bg)}
+
+/* ===== ログイン画面 ===== */
+.login{flex:1;display:flex;flex-direction:column;padding:0 28px calc(48px + env(safe-area-inset-bottom))}
+.login-top{padding-top:max(64px,calc(env(safe-area-inset-top) + 54px));flex:1;display:flex;flex-direction:column;justify-content:center}
+.login-wordmark{font-size:28px;font-weight:800;letter-spacing:0.1em;text-align:center;margin-bottom:16px}
+.login-wordmark .dim{color:var(--text-3)}
+.login-logo{width:150px;display:block;margin:0 auto 20px}
+.login-title{font-size:22px;font-weight:700;letter-spacing:-0.017em;text-align:center;margin-bottom:8px}
+.login-sub{font-size:14px;color:var(--text-2);text-align:center;line-height:1.6;letter-spacing:-0.01em;margin-bottom:40px}
+
+.auth-btns{display:flex;flex-direction:column;align-items:center;gap:11px}
+.auth-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:78%;padding:15px;border-radius:13px;font-size:15px;font-weight:600;letter-spacing:-0.012em;transition:all 0.2s var(--ease)}
+.auth-btn:active{transform:scale(0.98)}
+.auth-btn svg{width:20px;height:20px}
+.auth-apple{background:var(--text);color:var(--bg)}
+.auth-google{background:var(--surface);color:var(--text);border:1px solid var(--border-strong)}
+
+.auth-divider{display:flex;align-items:center;gap:14px;margin:22px auto;width:78%}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--border)}
+.auth-divider span{font-size:12px;color:var(--text-3);letter-spacing:-0.006em}
+
+.auth-email{display:flex;align-items:center;justify-content:center;gap:8px;width:78%;margin:0 auto;padding:14px;border-radius:13px;background:var(--surface-2);color:var(--text-2);font-size:14px;font-weight:600;letter-spacing:-0.01em;transition:all 0.2s var(--ease)}
+.auth-email:active{transform:scale(0.98)}
+.auth-email svg{width:18px;height:18px}
+
+.login-foot{padding-top:24px;text-align:center;font-size:11.5px;color:var(--text-3);line-height:1.6;letter-spacing:-0.006em}
+.login-foot a{color:var(--text-2);text-decoration:underline}
+.login-back{padding:12px;text-align:center;font-size:14px;color:var(--text-2);font-weight:600;margin-top:4px}
+
+/* ===== 初期設定（表示名・ハンドル）===== */
+.setup{flex:1;display:flex;flex-direction:column;padding:0 28px calc(40px + env(safe-area-inset-bottom))}
+.setup-top{padding-top:max(52px,calc(env(safe-area-inset-top) + 42px));flex:1}
+.setup-title{font-size:26px;font-weight:700;letter-spacing:-0.02em;line-height:1.25;margin-bottom:10px}
+.setup-sub{font-size:14px;color:var(--text-2);line-height:1.6;letter-spacing:-0.01em;margin-bottom:34px}
+.s-field{margin-bottom:24px}
+.s-label{font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:9px;letter-spacing:-0.008em}
+.s-input{
+  width:100%;background:var(--surface);border:1px solid var(--border);border-radius:13px;
+  padding:15px;font-size:16px;color:var(--text);letter-spacing:-0.014em;transition:border-color 0.2s var(--ease);
+}
+.s-input:focus{border-color:var(--border-strong)}
+.s-input::placeholder{color:var(--text-3)}
+.s-handle-wrap{position:relative}
+.s-handle-wrap .s-input{padding-left:32px}
+.s-at{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--text-3);font-size:16px;pointer-events:none}
+.s-check{display:flex;align-items:center;gap:5px;font-size:12px;margin-top:8px;letter-spacing:-0.006em}
+.s-check svg{width:13px;height:13px}
+.s-check.ok{color:var(--g-popping)}
+.s-check.ng{color:var(--g-breaking)}
+.s-hint{font-size:11.5px;color:var(--text-3);margin-top:8px;line-height:1.55;letter-spacing:-0.006em}
+.setup-cta{width:100%;padding:17px;border-radius:14px;background:#fff;color:#111;font-size:16px;font-weight:700;letter-spacing:-0.012em;transition:all 0.2s var(--ease)}
+.setup-cta:active{transform:scale(0.98);opacity:0.92}
+[data-theme="light"] .setup-cta{background:var(--text);color:var(--bg)}
+.setup-note{font-size:11.5px;color:var(--text-3);text-align:center;margin-top:14px;letter-spacing:-0.006em}
+
+
+/* ===== プロトタイプ用：メニューに戻る（本番では削除）===== */
+#proto-menu-fab{
+  position:fixed;right:16px;bottom:16px;z-index:9999;
+  display:flex;align-items:center;gap:7px;
+  padding:11px 15px;border-radius:24px;
+  background:rgba(20,20,26,0.82);color:#fff;
+  border:1px solid rgba(255,255,255,0.18);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:-0.01em;
+  text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.35);
+  transition:transform 0.15s ease,opacity 0.15s ease;cursor:pointer;
+}
+#proto-menu-fab:active{transform:scale(0.94)}
+#proto-menu-fab svg{width:15px;height:15px}
+@media print{#proto-menu-fab{display:none}}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="theme-toggle" id="themeToggle" data-active="dark">
+    <div class="theme-slider"></div>
+    <button class="active" onclick="setTheme('dark')">🌙</button>
+    <button onclick="setTheme('light')">☀️</button>
+  </div>
+
+  <!-- ===== ウェルカム ===== -->
+  <div class="view active" id="welcomeView">
+    <div class="welcome">
+      <div class="welcome-hero">
+        <svg class="brand-logo" viewBox="0 0 686.13 129.56" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LESYNC">
+          <path d="M5,122.48V6.91h24.61v93.92h48.86v21.66H5Z"/>
+          <path d="M101.86,122.48V6.91h81.79v21.14h-57.18v25.13h55.97v21.14h-55.97v26.86h57.18v21.31h-81.79Z"/>
+          <path d="M219.52,87.48c8.14,8.49,20.79,15.59,36.73,15.59,13.52,0,20.1-6.41,20.1-13,0-8.66-10.05-11.61-23.39-14.73-18.89-4.33-43.15-9.53-43.15-35.35,0-19.23,16.63-34.83,43.84-34.83,18.37,0,33.62,5.54,45.05,16.11l-13.69,18.02c-9.36-8.66-21.83-12.65-33.1-12.65s-16.98,4.85-16.98,11.78c0,7.8,9.7,10.22,23.05,13.34,19.06,4.33,43.32,10.05,43.32,35.7,0,21.14-15.08,37.08-46.27,37.08-22.18,0-38.12-7.45-49.04-18.37l13.52-18.71Z"/>
+          <path d="M356.41,122.48v-47.3L311.88,6.91h28.07l28.76,46.44,28.42-46.44h28.07l-44.19,68.27v47.3h-24.61Z"/>
+          <path d="M523.79,122.48l-55.1-77.63v77.63h-24.61V6.91h25.3l53.54,74.86V6.91h24.61v115.58h-23.74Z"/>
+          <path d="M571.27,64.78c0-35.52,26.86-59.78,60.65-59.78,26.34,0,41.07,13.86,49.21,28.24l-21.14,10.4c-4.85-9.36-15.25-16.81-28.07-16.81-20.1,0-35.35,16.11-35.35,37.95s15.25,37.95,35.35,37.95c12.82,0,23.22-7.28,28.07-16.81l21.14,10.22c-8.32,14.38-22.87,28.42-49.21,28.42-33.79,0-60.65-24.26-60.65-59.78Z"/>
+        </svg>
+        <div class="welcome-tagline">ダンスレッスンをもっと身近に</div>
+      </div>
+      <div class="welcome-actions">
+        <button class="btn-primary" onclick="go('loginView')">はじめる</button>
+        <button class="btn-text" onclick="go('loginView')">アカウントをお持ちの方は <b>ログイン</b></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ログイン/登録 ===== -->
+  <div class="view" id="loginView">
+    <div class="login">
+      <div class="login-top">
+        <svg class="brand-logo login-logo" viewBox="0 0 686.13 129.56" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LESYNC">
+          <path d="M5,122.48V6.91h24.61v93.92h48.86v21.66H5Z"/>
+          <path d="M101.86,122.48V6.91h81.79v21.14h-57.18v25.13h55.97v21.14h-55.97v26.86h57.18v21.31h-81.79Z"/>
+          <path d="M219.52,87.48c8.14,8.49,20.79,15.59,36.73,15.59,13.52,0,20.1-6.41,20.1-13,0-8.66-10.05-11.61-23.39-14.73-18.89-4.33-43.15-9.53-43.15-35.35,0-19.23,16.63-34.83,43.84-34.83,18.37,0,33.62,5.54,45.05,16.11l-13.69,18.02c-9.36-8.66-21.83-12.65-33.1-12.65s-16.98,4.85-16.98,11.78c0,7.8,9.7,10.22,23.05,13.34,19.06,4.33,43.32,10.05,43.32,35.7,0,21.14-15.08,37.08-46.27,37.08-22.18,0-38.12-7.45-49.04-18.37l13.52-18.71Z"/>
+          <path d="M356.41,122.48v-47.3L311.88,6.91h28.07l28.76,46.44,28.42-46.44h28.07l-44.19,68.27v47.3h-24.61Z"/>
+          <path d="M523.79,122.48l-55.1-77.63v77.63h-24.61V6.91h25.3l53.54,74.86V6.91h24.61v115.58h-23.74Z"/>
+          <path d="M571.27,64.78c0-35.52,26.86-59.78,60.65-59.78,26.34,0,41.07,13.86,49.21,28.24l-21.14,10.4c-4.85-9.36-15.25-16.81-28.07-16.81-20.1,0-35.35,16.11-35.35,37.95s15.25,37.95,35.35,37.95c12.82,0,23.22-7.28,28.07-16.81l21.14,10.22c-8.32,14.38-22.87,28.42-49.21,28.42-33.79,0-60.65-24.26-60.65-59.78Z"/>
+        </svg>
+        <div class="login-sub">アカウントを作成、またはログイン</div>
+
+        <div class="auth-btns">
+          <button class="auth-btn auth-apple" onclick="go('setupView')">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.04c-.02-2.06 1.68-3.05 1.76-3.1-.96-1.4-2.45-1.6-2.98-1.62-1.27-.13-2.48.75-3.12.75-.64 0-1.64-.73-2.7-.71-1.39.02-2.67.81-3.38 2.05-1.44 2.5-.37 6.2 1.03 8.23.68.99 1.5 2.1 2.56 2.06 1.03-.04 1.42-.66 2.66-.66 1.24 0 1.59.66 2.68.64 1.11-.02 1.81-1.01 2.49-2.01.78-1.15 1.1-2.26 1.12-2.32-.02-.01-2.15-.83-2.17-3.28M15 5.8c.56-.68.94-1.63.84-2.58-.81.03-1.79.54-2.37 1.22-.52.6-.98 1.56-.86 2.48.9.07 1.83-.46 2.39-1.12"/></svg>
+            Appleで続ける
+          </button>
+          <button class="auth-btn auth-google" onclick="go('setupView')">
+            <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.5 12.2c0-.7-.06-1.4-.18-2.06H12v3.9h5.9a5.05 5.05 0 01-2.19 3.31v2.75h3.54c2.07-1.9 3.26-4.71 3.26-8.04z"/><path fill="#34A853" d="M12 23c2.95 0 5.43-.98 7.24-2.65l-3.54-2.75c-.98.66-2.24 1.05-3.7 1.05-2.85 0-5.26-1.92-6.12-4.5H2.23v2.84A11 11 0 0012 23z"/><path fill="#FBBC05" d="M5.88 14.15a6.6 6.6 0 010-4.3V7.01H2.23a11 11 0 000 9.98l3.65-2.84z"/><path fill="#EA4335" d="M12 5.5c1.6 0 3.05.55 4.18 1.63l3.14-3.14A10.98 10.98 0 0012 1 11 11 0 002.23 7.01l3.65 2.84C6.74 7.42 9.15 5.5 12 5.5z"/></svg>
+            Googleで続ける
+          </button>
+        </div>
+
+        <div class="auth-divider"><span>または</span></div>
+
+        <button class="auth-email" onclick="go('setupView')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          メールアドレスで続ける
+        </button>
+      </div>
+
+      <div class="login-foot">
+        続行することで、<a>利用規約</a>と<a>プライバシーポリシー</a>に同意したものとみなされます。
+      </div>
+      <button class="login-back" onclick="go('welcomeView')">戻る</button>
+    </div>
+  </div>
+  <!-- ===== 初期設定（表示名・ハンドル）===== -->
+  <div class="view" id="setupView">
+    <div class="setup">
+      <div class="setup-top">
+        <div class="setup-title">はじめまして</div>
+        <div class="setup-sub">あなたの名前を教えてください。<br>あとから変更できます。</div>
+
+        <div class="s-field">
+          <div class="s-label">表示名</div>
+          <input class="s-input" id="setupName" value="YUKI" oninput="suggestHandle(this.value)">
+          <div class="s-hint">ダンスネームでOK。生徒や先生に表示される名前です。</div>
+        </div>
+
+        <div class="s-field">
+          <div class="s-label">ハンドル</div>
+          <div class="s-handle-wrap">
+            <span class="s-at">@</span>
+            <input class="s-input" id="setupHandle" value="yuki" oninput="checkHandle(this.value)">
+          </div>
+          <div class="s-check ok" id="handleCheck">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <span>使えます</span>
+          </div>
+          <div class="s-hint">@から始まる、あなただけのIDです。<b style="color:var(--text-2)">同じ名前の人と区別する</b>ために使われます。Instagramと同じにしておくと見つけてもらいやすくなります。</div>
+        </div>
+      </div>
+
+      <button class="setup-cta" onclick="finishSetup()">はじめる</button>
+      <div class="setup-note">この後、生徒として使うか先生として使うか選べます</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ブラウザの実際の表示高さをCSS変数に渡す。
+   100vh はAndroid ChromeでURLバー分だけ長くなり、下端が画面外に押し出されるため */
+function setAppHeight(){
+  document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px');
+}
+setAppHeight();
+window.addEventListener('resize', setAppHeight);
+window.addEventListener('orientationchange', setAppHeight);
+
+/* 既に使われているハンドル（デモ用）。実装ではサーバーに問い合わせる
+   ※ const は宣言行に到達するまで参照できない（TDZ）ため、必ず使用箇所より前に置く */
+const taken = ['yuki','yuki_dance','kenta_hh','aya_house','ryo_pop','lesync','admin'];
+
+function setTheme(mode){
+  document.documentElement.setAttribute('data-theme',mode);
+  const tg=document.getElementById('themeToggle');
+  tg.setAttribute('data-active',mode);
+  tg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  tg.querySelector(mode==='dark'?'button:nth-of-type(1)':'button:nth-of-type(2)').classList.add('active');
+}
+setTheme('dark');
+
+function go(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* 表示名からハンドル候補を提案（摩擦を減らす） */
+function suggestHandle(name){
+  const h = document.getElementById('setupHandle');
+  if(h.dataset.touched === '1') return;
+  const base = name.toLowerCase().replace(/[^a-z0-9_]/g,'');
+  h.value = base;
+  checkHandle(base, true);
+}
+
+function checkHandle(v, keepAuto){
+  const h = document.getElementById('setupHandle');
+  if(!keepAuto) h.dataset.touched = '1';
+  const box = document.getElementById('handleCheck');
+  const txt = box.querySelector('span');
+  const okIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+  const ngIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16.5" x2="12" y2="16.5"/></svg>';
+  let ok = true, msg = '使えます';
+  if(v.length < 3){ ok=false; msg='3文字以上にしてください'; }
+  else if(!/^[a-z0-9_]+$/.test(v)){ ok=false; msg='英小文字・数字・_ のみ使えます'; }
+  else if(taken.includes(v)){ ok=false; msg='このハンドルは使われています'; }
+  box.className = 's-check ' + (ok ? 'ok' : 'ng');
+  box.innerHTML = (ok ? okIcon : ngIcon) + '<span>' + msg + '</span>';
+  document.querySelector('.setup-cta').style.opacity = ok ? '1' : '0.4';
+  document.querySelector('.setup-cta').style.pointerEvents = ok ? 'auto' : 'none';
+}
+
+function finishSetup(){
+  location.href='lesync-design-home.html';
+}
+
+/* 初期表示のチェック。すべての定義より後で実行する */
+checkHandle(document.getElementById('setupHandle').value, true);
+</script>
+<a href="index.html" id="proto-menu-fab" title="プロトタイプのメニューに戻る">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+メニュー
+</a>
+</body>
+</html>
